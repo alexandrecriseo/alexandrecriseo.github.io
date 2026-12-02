@@ -1,7 +1,4 @@
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const params = new URLSearchParams(location.search);
-let motion = params.get("motion") || "b";
-const body = document.body;
 const fmt = (n) => Math.round(n).toLocaleString("en-US");
 
 /* ---------- counters and reveals ---------- */
@@ -99,6 +96,12 @@ class Tour {
     el.click();
     await this.wait(450, tok);
   }
+  async tap(el, tok) {
+    if (!el) return;
+    await this.move(el, tok, 800);
+    if (!this.fast) { this.cursor.classList.remove("click"); void this.cursor.offsetWidth; this.cursor.classList.add("click"); }
+    await this.wait(450, tok);
+  }
   async type(el, text, tok) {
     await this.click(el, tok);
     const set = Object.getOwnPropertyDescriptor(this.win.HTMLInputElement.prototype, "value").set;
@@ -115,11 +118,14 @@ class Tour {
     el.dispatchEvent(new this.win.Event("change", { bubbles: true }));
     await this.wait(500, tok);
   }
-  progress(i) { this.device.querySelector(".progress span").style.setProperty("--p", (i + 1) / this.script.steps.length); }
+  progress(i) {
+    this.device.querySelector(".progress span").style.setProperty("--p", (i + 1) / this.script.steps.length);
+    this.section?.querySelectorAll(".chapter").forEach((c, j) => c.classList.toggle("now", j === i));
+  }
   async reset(tok) {
     this.spot(null);
-    if (this.loaded && this.script.restore) this.script.restore(this);
-    this.loading = null; this.loaded = false; this.done = -1;
+    if (this.script.restore) this.script.restore(this);
+    this.loading = null; this.loaded = false; this.done = -1; this.dirty = false;
     await this.load(); this.check(tok);
     if (this.script.ready) await this.until(() => this.script.ready(this), tok, 15000);
     if (this.script.snapshot && !this.snap) this.snap = this.script.snapshot(this);
@@ -129,12 +135,13 @@ class Tour {
     this.target = step;
     const tok = ++this.token;
     try {
-      if (!this.loaded || step <= this.done) await this.reset(tok);
+      if (!this.loaded || step <= this.done || this.dirty) await this.reset(tok);
+      this.dirty = true;
       this.device.classList.add("touring");
       while (this.done < step - 1) { this.fast = true; await this.script.steps[this.done + 1](this, tok); this.fast = false; this.done++; }
       this.progress(step);
       await this.script.steps[step](this, tok);
-      this.done = step;
+      this.done = step; this.dirty = false;
     } catch (e) { this.fast = false; if (!(e instanceof Cancelled)) console.error(e); }
   }
   async loop() {
@@ -154,6 +161,7 @@ class Tour {
     this.spot(null);
     this.device.classList.remove("touring");
     this.device.classList.add("live");
+    this.device.style.setProperty("--rx", "0deg"); this.device.style.setProperty("--ry", "0deg");
     this.frame.tabIndex = 0; this.frame.focus();
   }
 }
@@ -191,7 +199,12 @@ const scripts = {
   workbench: {
     ready: (t) => t.doc.querySelector(".job-card"),
     snapshot: (t) => { const s = {}; const ls = t.win.localStorage; for (let i = 0; i < ls.length; i++) s[ls.key(i)] = ls.getItem(ls.key(i)); return s; },
-    restore: (t) => { if (!t.snap) return; const ls = t.win.localStorage; ls.clear(); for (const [a, b] of Object.entries(t.snap)) ls.setItem(a, b); },
+    restore: (t) => {
+      if (!t.snap || !t.loaded) return;
+      const ls = t.win.localStorage, own = (k) => !/^(aplomb|tomorrow-fit)/.test(k);
+      for (const k of Object.keys(ls)) if (own(k) && !(k in t.snap)) ls.removeItem(k);
+      for (const [a, b] of Object.entries(t.snap)) if (own(a)) ls.setItem(a, b);
+    },
     steps: [
       async (t, k) => {
         for (const c of [...t.doc.querySelectorAll(".col-head")].slice(0, 4)) { t.spot(c); await t.move(c, k, 600); }
@@ -219,6 +232,58 @@ const scripts = {
       },
     ],
   },
+  aplomb: {
+    // Same origin: removing the journal makes the app rebuild its four fictional weeks on reload
+    restore: () => { try { localStorage.removeItem("aplomb.journal"); } catch {} },
+    ready: (t) => t.find("Start", "button") && t.find("Session", "h1,h2,span,div"),
+    steps: [
+      async (t, k) => {
+        const body = [...t.doc.querySelectorAll("img")].sort((a, b) => b.width * b.height - a.width * a.height)[0];
+        t.spot(body); await t.move(body, k, 900); await t.wait(500, k);
+        let card = t.find("Session", "h1,h2,span,div");
+        while (card && card.getBoundingClientRect().height < 110) card = card.parentElement;
+        t.spot(card); await t.move(card, k, 900); await t.wait(700, k); t.spot(null);
+      },
+      async (t, k) => {
+        await t.click(t.find("Start", "button"), k);
+        await t.until(() => t.find("Log set", "button"), k);
+        await t.wait(2200, k);
+        const more = t.doc.querySelector('button[aria-label="More"]');
+        await t.click(more, k); await t.click(more, k);
+        await t.click(t.find("Easy", "button"), k);
+        await t.click(t.find("Log set", "button"), k);
+        await t.wait(1800, k);
+        await t.click(t.find("Skip", "button"), k);
+        await t.wait(900, k);
+      },
+      async (t, k) => {
+        t.win.location.hash = "#/";
+        await t.until(() => t.find("Meals", "a,button"), k);
+        await t.click(t.find("Meals", "a,button"), k);
+        const shoot = await t.until(() => t.find("Take a photo", "button"), k);
+        t.spot(shoot); await t.tap(shoot, k); t.spot(null);
+        const w = t.win; w.__photoDemo = "avocado-toast";
+        const blob = await (await w.fetch("demo/repas/avocado-toast.jpg")).blob();
+        const dt = new w.DataTransfer(); dt.items.add(new w.File([blob], "meal.jpg", { type: "image/jpeg" }));
+        const input = t.doc.querySelector('input[type="file"]');
+        input.files = dt.files; input.dispatchEvent(new w.Event("change", { bubbles: true }));
+        const egg = await t.until(() => t.find("Whole egg"), k, 8000);
+        let list = egg; while (list && list.getBoundingClientRect().height < 150) list = list.parentElement;
+        await t.wait(400, k); t.spot(list); await t.move(egg, k, 900); await t.wait(1200, k); t.spot(null);
+        await t.click(t.find("Save", "button"), k);
+        await t.until(() => t.find("Take a photo", "button"), k);
+        await t.wait(1000, k);
+      },
+      async (t, k) => {
+        await t.until(() => t.find("Progress", "a,button"), k);
+        await t.click(t.find("Progress", "a,button"), k);
+        const chart = await t.until(() => t.win.location.hash.startsWith("#/progres") && [...t.doc.querySelectorAll("svg")].find((g) => g.getBoundingClientRect().height > 200), k);
+        await t.wait(500, k); t.spot(chart); await t.move(chart, k, 900); await t.wait(900, k); t.spot(null);
+        await t.click(t.find("Month", "button"), k); await t.wait(1400, k);
+        await t.click(t.find("Waist", "button"), k); await t.wait(1600, k);
+      },
+    ],
+  },
 };
 
 const tours = [...document.querySelectorAll(".case[data-tour]")].map((sec) => {
@@ -234,163 +299,117 @@ const nearIO = new IntersectionObserver((es) => es.forEach((e) => {
 }), { rootMargin: "800px 0px" });
 tours.forEach((t) => nearIO.observe(t.section));
 
-/* B and C: the chapter in the middle of the screen drives its device */
-const chapterIO = new IntersectionObserver((es) => {
-  if (motion === "a") return;
-  for (const e of es) {
-    if (!e.isIntersecting) continue;
-    const ch = e.target, sec = ch.closest(".case");
-    sec.querySelectorAll(".chapter").forEach((c) => c.classList.toggle("active", c === ch));
-    const t = tours.find((x) => x.section === sec);
-    t.goto(+ch.dataset.step);
-  }
-}, { rootMargin: "-45% 0px -45% 0px" });
-document.querySelectorAll(".chapter").forEach((c) => chapterIO.observe(c));
-
-/* A: each device plays its tour on a loop while visible */
+/* Each device plays its tour on a loop while it is on screen */
 const loopIO = new IntersectionObserver((es) => {
-  if (motion !== "a") return;
   for (const e of es) {
-    const t = tours.find((x) => x.section.contains(e.target));
-    if (e.isIntersecting) { if (!t.looping) { t.looping = true; t.loop(); } }
+    const t = tours.find((x) => x.device === e.target);
+    if (e.isIntersecting) { if (!t.looping && !t.live) { t.looping = true; t.loop(); } }
     else { t.looping = false; t.stop(); }
   }
 }, { threshold: 0.35 });
 tours.forEach((t) => loopIO.observe(t.device));
 
-/* ---------- C: depth and a WebGL field of every job posting read ---------- */
-let field;
-function tilt() {
-  if (motion !== "c") return;
-  const vh = innerHeight;
-  for (const t of tours) {
-    const r = t.device.getBoundingClientRect();
-    const off = (r.top + r.height / 2 - vh / 2) / vh;
-    t.device.style.setProperty("--rx", (Math.max(-1, Math.min(1, off)) * 10).toFixed(2) + "deg");
-  }
+/* Depth: devices tilt as they arrive and follow the pointer */
+if (!reduce) {
+  let px = 0;
+  const tilt = () => {
+    const vh = innerHeight;
+    for (const t of tours) {
+      if (t.live) continue;
+      const r = t.device.getBoundingClientRect();
+      const off = Math.max(-1, Math.min(1, (r.top + r.height / 2 - vh / 2) / vh));
+      t.device.style.setProperty("--rx", (off * 9).toFixed(2) + "deg");
+      t.device.style.setProperty("--ry", (px * 5).toFixed(2) + "deg");
+    }
+  };
+  addEventListener("scroll", tilt, { passive: true });
+  addEventListener("pointermove", (e) => { px = e.clientX / innerWidth - 0.5; tilt(); }, { passive: true });
+  tilt();
 }
-addEventListener("scroll", tilt, { passive: true });
-addEventListener("pointermove", (e) => {
-  if (motion !== "c") return;
-  const ry = ((e.clientX / innerWidth) - 0.5) * 6;
-  tours.forEach((t) => t.device.style.setProperty("--ry", ry.toFixed(2) + "deg"));
-  field?.pointer(e.clientX / innerWidth - 0.5, e.clientY / innerHeight - 0.5);
-});
 
-const STAGES = [
-  { n: 24565, l: "job postings read since July" },
-  { n: 706, l: "pass my location, level and role rules" },
-  { n: 81, l: "applications sent" },
-  { n: 9, l: "interview processes" },
+/* ---------- Hero: every input swarms, then converges into one decision ---------- */
+const PRODUCTS = [
+  { c: [195, 137, 74], inputs: ["Tomorrow's forecast", "Office dress code", "Clean or in the wash", "Worn this week", "Colours that go together", "Materials", "Layers"] },
+  { c: [74, 114, 255], inputs: ["Thousands of career pages", "Location", "Seniority", "Role type", "Full description", "Salary range", "Remote policy"] },
+  { c: [255, 106, 46], inputs: ["24-week plan", "Last session", "Rest days", "Current level", "Meals so far", "Morning weigh-in", "Runs from Apple Health"] },
 ];
-async function startField() {
-  if (field || reduce) return;
-  const THREE = await import("./vendor/three.module.min.js");
-  const canvas = document.getElementById("field"), scene3 = document.querySelector(".scene");
-  const num = document.querySelector(".scene-num"), lbl = document.querySelector(".scene-lbl");
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-  renderer.setPixelRatio(Math.min(2, devicePixelRatio));
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
-  camera.position.set(0, 0, 12);
-  const dark = matchMedia("(prefers-color-scheme: dark)").matches;
-  const C = { base: dark ? "#5a606b" : "#a9adb4", keep: dark ? "#5cc4a6" : "#0d6b55", app: dark ? "#e8e9ec" : "#16181d", iv: "#e0533d" };
-  const N = 9000, total = 24565;
-  const share = (k) => Math.max(1, Math.round(N * k / total));
-  // groups: [count, color, size]
-  const groups = [
-    { n: N - share(706), c: C.base, s: 0.05, kind: "out" },
-    { n: share(706) - share(81), c: C.keep, s: 0.07, kind: "keep" },
-    { n: share(81) - share(9), c: C.app, s: 0.11, kind: "app" },
-    { n: 9, c: C.base, s: 0.05, kind: "iv" },
-  ];
-  const sets = groups.map((g, gi) => {
-    const start = new Float32Array(g.n * 3), mid = new Float32Array(g.n * 3), end = new Float32Array(g.n * 3), pos = new Float32Array(g.n * 3), seed = new Float32Array(g.n);
-    for (let i = 0; i < g.n; i++) {
-      const r = Math.cbrt(Math.random()) * 5.2, a = Math.random() * Math.PI * 2, b = Math.acos(2 * Math.random() - 1);
-      start.set([r * Math.sin(b) * Math.cos(a) * 1.7 + 1.5, r * Math.sin(b) * Math.sin(a) * 0.95, r * Math.cos(b)], i * 3);
-      seed[i] = Math.random();
-      const ka = Math.random() * Math.PI * 2, kb = Math.acos(2 * Math.random() - 1), kr = Math.cbrt(Math.random()) * 1.6;
-      const sphere = [kr * Math.sin(kb) * Math.cos(ka) + 3, kr * Math.sin(kb) * Math.sin(ka) + 0.4, kr * Math.cos(kb)];
-      if (g.kind === "out") { mid.set([start[i * 3] * 1.1, -10 - Math.random() * 8, start[i * 3 + 2]], i * 3); end.set(mid.subarray(i * 3, i * 3 + 3), i * 3); }
-      else if (g.kind === "keep") { mid.set(sphere, i * 3); end.set([sphere[0] * 1.6 - 1.8, sphere[1] - 11, sphere[2]], i * 3); }
-      else if (g.kind === "app") { mid.set(sphere, i * 3); const t = i / g.n * Math.PI * 2; end.set([3 + Math.cos(t) * 1.3, 0.4 + Math.sin(t) * 1.3, 0], i * 3); }
-      else { mid.set(sphere, i * 3); const t = i / g.n * Math.PI * 2; end.set([3 + Math.cos(t) * 0.55, 0.4 + Math.sin(t) * 0.55, 0.5], i * 3); }
-    }
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-    const mat = new THREE.PointsMaterial({ size: g.s, color: new THREE.Color(g.c), transparent: true, opacity: 0.95, depthWrite: false, sizeAttenuation: true });
-    const pts = new THREE.Points(geo, mat); scene.add(pts);
-    return { g, gi, start, mid, end, pos, seed, geo, mat, pts };
-  });
-  const dot = document.createElement("canvas"); dot.width = dot.height = 64;
-  { const g = dot.getContext("2d"); g.beginPath(); g.arc(32, 32, 30, 0, Math.PI * 2); g.fillStyle = "#fff"; g.fill(); }
-  const tex = new THREE.CanvasTexture(dot);
-  sets.forEach((S) => { S.mat.map = tex; S.mat.alphaTest = 0.5; S.mat.needsUpdate = true; });
-  const ivSet = sets[3], appSet = sets[2], ivFrom = new THREE.Color(C.base), ivTo = new THREE.Color(C.iv), appFrom = new THREE.Color(C.base), appTo = new THREE.Color(C.app), keepFrom = new THREE.Color(C.base), keepTo = new THREE.Color(C.keep);
-  let px = 0, py = 0, shown = 0;
-  const size = () => { const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.position.x = w < 700 ? 3 : 0; camera.position.z = w < 700 ? 17 : 12; camera.updateProjectionMatrix(); };
-  size(); addEventListener("resize", size);
-  const clock = new THREE.Clock();
-  const sm = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
-  field = { pointer: (x, y) => { px = x; py = y; } };
-  (function frame() {
-    requestAnimationFrame(frame);
-    if (motion !== "c") return;
-    const r = scene3.getBoundingClientRect();
-    if (r.bottom < 0 || r.top > innerHeight) return;
-    const p = Math.max(0, Math.min(1, -r.top / (r.height - innerHeight)));
-    const t = clock.getElapsedTime();
-    const a1 = sm((p - 0.08) / 0.25), a2 = sm((p - 0.42) / 0.22), a3 = sm((p - 0.72) / 0.2);
-    const stage = p < 0.2 ? 0 : p < 0.55 ? 1 : p < 0.82 ? 2 : 3;
-    if (stage !== shown) { shown = stage; lbl.style.opacity = 0; setTimeout(() => { lbl.textContent = STAGES[stage].l; lbl.style.opacity = 1; }, 200); }
-    const target = stage === 0 ? 24565 : STAGES[stage].n;
-    const cur = +num.dataset.v || 24565, next = cur + (target - cur) * 0.12;
-    num.dataset.v = Math.abs(next - target) < 0.5 ? target : next; num.textContent = fmt(+num.dataset.v);
-    for (const S of sets) {
-      const { g, start, mid, end, pos, seed } = S;
-      const second = g.kind === "out" ? 0 : g.kind === "keep" ? a2 : g.kind === "app" ? a3 : a3;
-      for (let i = 0; i < g.n; i++) {
-        const s = seed[i], k1 = sm(a1 * 1.3 - s * 0.3), k2 = sm(second * 1.3 - s * 0.3), w = (1 - k1) * 0.14;
-        for (let d = 0; d < 3; d++) {
-          const m = start[i * 3 + d] + (mid[i * 3 + d] - start[i * 3 + d]) * k1;
-          pos[i * 3 + d] = m + (end[i * 3 + d] - m) * k2;
-        }
-        pos[i * 3] += Math.sin(t * 0.35 + s * 40) * w; pos[i * 3 + 1] += Math.cos(t * 0.3 + s * 30) * w;
-      }
-      S.geo.attributes.position.needsUpdate = true;
-      if (g.kind === "out") S.mat.opacity = 0.95 * (1 - a1 * 0.9);
-      if (g.kind === "keep") S.mat.opacity = 0.95 * (1 - a2 * 0.85);
-      if (g.kind === "keep") S.mat.color.copy(keepFrom).lerp(keepTo, a1);
-      if (g.kind === "app") { S.mat.color.copy(appFrom).lerp(appTo, Math.max(a1 * 0.4, a2)); S.mat.size = 0.05 + 0.07 * a2; }
-      if (g.kind === "iv") { S.mat.color.copy(ivFrom).lerp(ivTo, a3); S.mat.size = 0.05 + 0.23 * a3; }
-      S.pts.rotation.y = (1 - a1) * (t * 0.05 + px * 0.4);
-      S.pts.rotation.x = (1 - a1) * py * 0.2;
-    }
-    renderer.render(scene, camera);
-  })();
-}
-
-/* ---------- motion switch (mockup only) ---------- */
-function setMotion(m) {
-  motion = m;
-  body.classList.remove("motion-a", "motion-b", "motion-c");
-  body.classList.add("motion-" + m);
-  document.querySelectorAll(".switch button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.m === m));
-  const u = new URL(location.href); u.searchParams.set("motion", m); history.replaceState(null, "", u);
-  tours.forEach((t) => { t.stop(); t.looping = false; t.target = undefined; t.device.style.removeProperty("--rx"); t.device.style.removeProperty("--ry"); setTimeout(() => t.layout(), 50); });
-  document.querySelectorAll(".chapter").forEach((c) => { chapterIO.unobserve(c); chapterIO.observe(c); });
-  tours.forEach((t) => { loopIO.unobserve(t.device); loopIO.observe(t.device); });
-  if (m === "c") { startField(); tilt(); }
-}
-document.querySelectorAll(".switch button").forEach((b) => b.addEventListener("click", () => setMotion(b.dataset.m)));
-setMotion(motion);
-
-/* hero art: the outfit changes like it does in the app */
 {
-  const imgs = [...document.querySelectorAll(".art-photo img")]; let i = 0;
-  imgs[0].classList.add("on");
-  if (!reduce) setInterval(() => { imgs[i].classList.remove("on"); i = (i + 1) % imgs.length; imgs[i].classList.add("on"); }, 2600);
+  const hero = document.querySelector(".hero"), cv = document.getElementById("swarm"), g = cv.getContext("2d");
+  const stage = document.querySelector(".stage"), chipBox = stage.querySelector(".chips");
+  const outs = [...stage.querySelectorAll(".out")], picks = [...document.querySelectorAll(".picks a")];
+  const T = 8.6, ease = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+  let W = 0, H = 0, dpr = 1, cx = 0, cy = 0, R = 0, card = null, P = [], chips = [], cur = -1, visible = true, mx = -9999, my = -9999;
+  const N = () => (innerWidth < 700 ? 800 : 2200);
+  function size() {
+    dpr = Math.min(2, devicePixelRatio || 1);
+    W = hero.clientWidth; H = hero.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const h = hero.getBoundingClientRect(), s = stage.getBoundingClientRect();
+    cx = s.left - h.left + s.width / 2; cy = s.top - h.top + s.height / 2;
+    R = Math.min(Math.max(s.width, 320) * 0.85, 560);
+    fit(Math.max(0, cur));
+    const n = N();
+    if (P.length !== n) P = Array.from({ length: n }, () => ({ s: Math.random(), a: Math.random() * Math.PI * 2, r: 0.18 + 0.82 * Math.sqrt(Math.random()), u: Math.random(), v: Math.random(), x: cx, y: cy, z: 0.4 + Math.random() * 1.4 }));
+    for (const p of P) { p.x = cx + Math.cos(p.a) * p.r * R; p.y = cy + Math.sin(p.a) * p.r * R * 0.62; }
+  }
+  function fit(i) {
+    const ow = outs[i].offsetWidth || 280, oh = outs[i].offsetHeight || 380;
+    card = { x: cx - ow / 2, y: cy - oh / 2, w: ow, h: oh };
+  }
+  function setProduct(i) {
+    cur = i; fit(i);
+    picks.forEach((a, j) => a.classList.toggle("on", j === i));
+    chipBox.textContent = "";
+    const k = `rgb(${PRODUCTS[i].c.join(",")})`, list = PRODUCTS[i].inputs;
+    const sw = stage.clientWidth, sh = stage.clientHeight;
+    chips = list.map((text, j) => {
+      const el = document.createElement("span"); el.className = "chip"; el.textContent = text; el.style.setProperty("--k", k);
+      chipBox.appendChild(el);
+      const ang = -Math.PI / 2 + (j / list.length) * Math.PI * 2 + 0.3;
+      return { el, x: sw / 2 + Math.cos(ang) * sw * 0.5, y: sh / 2 + Math.sin(ang) * sh * 0.44, w: el.offsetWidth, h: el.offsetHeight, d: j * 0.12 };
+    });
+  }
+  function frame(now) {
+    requestAnimationFrame(frame);
+    if (!visible) return;
+    const time = now / 1000, i = Math.floor(time / T) % PRODUCTS.length, ph = time % T;
+    if (i !== cur) setProduct(i);
+    const conv = ph < 2.6 ? 0 : ph < 7.3 ? ease((ph - 2.6) / 1.3) : 1 - ease((ph - 7.3) / 1.0);
+    const hold = ph > 3.7 && ph < 7.4;
+    outs.forEach((o, j) => o.classList.toggle("on", hold && j === i));
+    const [r0, g0, b0] = PRODUCTS[i].c, sw = stage.clientWidth, sh = stage.clientHeight;
+    for (const c of chips) {
+      const inn = ease((ph - 0.2 - c.d) / 0.6), out = ease((ph - 2.3 - c.d * 0.5) / 0.9);
+      const fx = c.x + (sw / 2 - c.x) * out, fy = c.y + (sh / 2 - c.y) * out + Math.sin(time * 1.3 + c.d * 9) * 6 * (1 - out);
+      c.el.style.opacity = (inn * (1 - out)).toFixed(3);
+      c.el.style.transform = `translate(${(fx - c.w / 2).toFixed(1)}px,${(fy - c.h / 2).toFixed(1)}px) scale(${(1 - out * 0.4).toFixed(3)})`;
+    }
+    g.clearRect(0, 0, W, H);
+    const rot = time * 0.06;
+    for (const p of P) {
+      const a = p.a + rot * (0.6 + p.s), wob = Math.sin(time * 0.8 + p.s * 30) * 10;
+      const hx = cx + Math.cos(a) * (p.r * R + wob), hy = cy + Math.sin(a) * (p.r * R + wob) * 0.62;
+      const k = ease(conv * 1.35 - p.s * 0.35);
+      const tx = card.x + p.u * card.w, ty = card.y + p.v * card.h;
+      let dx = hx + (tx - hx) * k, dy = hy + (ty - hy) * k;
+      const ex = dx - mx, ey = dy - my, d2 = ex * ex + ey * ey;
+      if (d2 < 14400) { const f = (1 - Math.sqrt(d2) / 120) * 46; const d = Math.sqrt(d2) || 1; dx += (ex / d) * f; dy += (ey / d) * f; }
+      p.x += (dx - p.x) * 0.14; p.y += (dy - p.y) * 0.14;
+      const al = (hold ? 0.3 : 0.5 + 0.45 * k) * (0.55 + 0.45 * p.z / 1.8);
+      const mix = Math.max(k, 0.18);
+      g.fillStyle = `rgba(${Math.round(190 + (r0 - 190) * mix)},${Math.round(195 + (g0 - 195) * mix)},${Math.round(205 + (b0 - 205) * mix)},${al.toFixed(3)})`;
+      const sz = 0.6 + p.z * (1.3 + k * 0.5);
+      g.fillRect(p.x - sz / 2, p.y - sz / 2, sz, sz);
+    }
+  }
+  size(); setProduct(0);
+  addEventListener("resize", () => { size(); setProduct(cur); });
+  hero.addEventListener("pointermove", (e) => { const h = hero.getBoundingClientRect(); mx = e.clientX - h.left; my = e.clientY - h.top; });
+  hero.addEventListener("pointerleave", () => { mx = my = -9999; });
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(hero);
+  if (reduce) { outs[0].classList.add("on"); picks[0].classList.add("on"); }
+  else requestAnimationFrame(frame);
 }
+
 /* hero reveal on load */
-requestAnimationFrame(() => document.querySelectorAll(".hero .reveal").forEach((el, i) => setTimeout(() => { el.classList.add("in"); el.querySelectorAll("[data-count]").forEach(countUp); }, 120 * i)));
+requestAnimationFrame(() => document.querySelectorAll(".hero .reveal").forEach((el, i) => setTimeout(() => el.classList.add("in"), 140 * i)));

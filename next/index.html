@@ -4,168 +4,227 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Alexandre Criseo</title>
-<meta name="description" content="Alexandre Criseo, product leader in Paris. Products I use every day: the problem, the method, the decisions and the results.">
+<meta name="description" content="Alexandre Criseo, product leader in Paris. Products that weigh every input and hand back one good decision, used every day.">
 <link rel="preload" href="../assets/fonts/familjen-grotesk-latin-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/ibm-plex-sans-latin-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css">
 </head>
-<body class="motion-b">
+<body>
+<section class="hero" aria-label="Introduction">
+  <canvas id="swarm" aria-hidden="true"></canvas>
+  <div class="wrap hero-in">
+    <header class="top">
+      <p class="name">Alexandre Criseo<span>Product leader in Paris</span></p>
+      <nav aria-label="Main">
+        <a href="#lookpilot">Look Pilot</a>
+        <a href="#workbench">Workbench</a>
+        <a href="#aplomb">Aplomb</a>
+        <a href="#about">About</a>
+      </nav>
+    </header>
+    <div class="hero-grid">
+      <div class="hero-text">
+        <h1 class="reveal"><span class="line">Many inputs.</span> <span class="line"><span class="grad">One good decision.</span></span></h1>
+        <p class="hero-sub reveal">I design products that weigh everything for you and hand back a single next step. Three of them run my day, from the morning session to tomorrow's outfit.</p>
+        <p class="hero-k reveal">Former CPO at Ekie. First PM, then Product Director at Fintecture.</p>
+        <div class="picks reveal">
+          <a href="#lookpilot" data-p="0"><i></i>Look Pilot</a>
+          <a href="#workbench" data-p="1"><i></i>Job Search Workbench</a>
+          <a href="#aplomb" data-p="2"><i></i>Aplomb</a>
+        </div>
+      </div>
+      <div class="stage" aria-hidden="true">
+        <div class="chips"></div>
+        <div class="out" data-p="0">
+          <img src="../lookpilot/app/demo-on-me/01-02-16-19.webp" alt="">
+          <p><b>Tomorrow</b><span>Office day</span></p>
+        </div>
+        <div class="out job" data-p="1">
+          <div class="art-badges"><span class="b-h">~ <b>90</b></span><span class="b-a">✦ <b>89</b></span></div>
+          <p class="art-title">Founding Product Lead</p>
+          <p class="art-sub">Relay Grove<br>Remote, Europe</p>
+          <div class="art-bars"><i style="--v:.92"></i><i style="--v:.84"></i><i style="--v:.88"></i><i style="--v:.76"></i><i style="--v:.9"></i></div>
+          <p class="job-k">Shortlist</p>
+        </div>
+        <div class="out" data-p="2">
+          <img src="../aplomb/app/img/hero-seanceA.jpg" alt="">
+          <p><b>Today</b><span>Session A, 45 min</span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <div class="wrap">
-  <header class="top">
-    <p class="name">Alexandre Criseo<span>Product leader in Paris</span></p>
-    <nav aria-label="Main">
-      <a href="#lookpilot">Look Pilot</a>
-      <a href="#workbench">Workbench</a>
-      <a href="#about">About</a>
-    </nav>
-  </header>
-
-  <section class="hero">
-   <div class="hero-text">
-    <p class="hero-k reveal">Former CPO at Ekie. First PM, then Product Director at Fintecture.</p>
-    <h1 class="reveal"><span class="line">I build the products</span> <span class="line">I use every day.</span></h1>
-    <p class="hero-sub reveal">Each one starts from a problem I have, ships to my phone or my desk, and gets measured on what it changes.</p>
-    <div class="hero-stats reveal">
-      <div><b data-count="24565">24,565</b><span>job postings read by my workbench since July</span></div>
-      <div><b data-count="45">45</b><span>garments Look Pilot plans from</span></div>
-      <div><b data-count="81">81</b><span>applications sent from the shortlist</span></div>
-    </div>
-   </div>
-   <div class="hero-art reveal" aria-hidden="true">
-    <div class="art-photo">
-      <img src="../lookpilot/app/demo-on-me/01-02-16-19.webp" alt="">
-      <img src="../lookpilot/app/demo-on-me/01-02-14-19.webp" alt="">
-      <img src="../lookpilot/app/demo-on-me/02-07-14-19.webp" alt="">
-      <img src="../lookpilot/app/demo-on-me/01-14-17-19.webp" alt="">
-    </div>
-    <div class="art-card">
-      <div class="art-badges"><span class="b-h">~ <b data-count="90">90</b></span><span class="b-a">✦ <b data-count="89">89</b></span></div>
-      <p class="art-title">Founding Product Lead</p>
-      <p class="art-sub">Relay Grove<br>Remote, Europe</p>
-      <div class="art-bars"><i style="--v:.92"></i><i style="--v:.84"></i><i style="--v:.88"></i><i style="--v:.76"></i><i style="--v:.9"></i></div>
-    </div>
-   </div>
-  </section>
-
   <main>
-    <section class="scene" aria-label="My job search in numbers">
-      <div class="scene-pin">
-        <canvas id="field" aria-hidden="true"></canvas>
-        <div class="scene-cap">
-          <b class="scene-num">24,565</b>
-          <span class="scene-lbl">job postings read since July</span>
-        </div>
-      </div>
-    </section>
-    <section class="case" id="lookpilot" data-tour="lookpilot">
+    <section class="case" id="lookpilot" data-tour="lookpilot" style="--c:var(--lp)">
       <div class="case-head reveal">
-        <span class="kicker">Look Pilot</span>
-        <h2>Tomorrow's office outfit, decided the evening before.</h2>
+        <span class="idx">01</span>
+        <div>
+          <span class="kicker">Look Pilot</span>
+          <h2>Tomorrow's outfit, ready the evening before.</h2>
+          <p class="pitch">Look Pilot plans what to wear from the clothes I own, the forecast and my week, then shows the outfit on me.</p>
+        </div>
       </div>
-      <div class="case-body">
-        <div class="chapters">
-          <article class="chapter" data-step="0">
-            <span class="step-k"><i>01</i>Problem</span>
-            <h3>Five constraints, every evening.</h3>
-            <p>Tomorrow's Paris weather, an office dress code, what is clean, what I wore this week and colours that go together. Balancing all five each night is a chore.</p>
-          </article>
-          <article class="chapter" data-step="1">
-            <span class="step-k"><i>02</i>Method</span>
-            <h3>One question, one success measure.</h3>
-            <p>The spec answers a single question: what should I wear tomorrow? It succeeds when I accept the outfit without changing anything.</p>
-            <ul class="facts">
-              <li>Style rules pick the outfit, trousers first, then weather, formality, colour, material, layers and repetition.</li>
-              <li>Laundry and recent wears remove pieces before any choice is made.</li>
-            </ul>
-          </article>
-          <article class="chapter" data-step="2">
-            <span class="step-k"><i>03</i>Decisions</span>
-            <h3>Show it worn, change one piece.</h3>
-            <p>A list of garments is hard to judge. The outfit is rendered on a photo of me, and a swap changes that garment only, keeping face and pose.</p>
-            <ul class="models">
-              <li><b>Nano Banana 2</b><span>Person, clothing photos, first render</span></li>
-              <li><b>Ideogram 4.5 Precise Edit</b><span>One garment changed on the photo</span></li>
-            </ul>
-          </article>
-          <article class="chapter" data-step="3">
-            <span class="step-k"><i>04</i>Result</span>
-            <h3>One tap to plan tomorrow.</h3>
-            <div class="metrics">
-              <div><b data-count="45">45</b><span>garments in my wardrobe</span></div>
-              <div><b data-count="1">1</b><span>outfit proposed per evening</span></div>
-              <div><b data-count="2">2</b><span>AI models, both for images</span></div>
-            </div>
-            <a class="cta" href="../lookpilot/">Try Look Pilot <span aria-hidden="true">→</span></a>
-          </article>
-        </div>
-        <div class="stage-col">
-          <div class="device" data-src="../lookpilot/app/" data-w="1180" data-h="820">
-            <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span class="progress"><span></span></span></div>
-            <div class="screen">
-              <iframe title="Look Pilot" tabindex="-1" loading="lazy"></iframe>
-              <div class="cursor" aria-hidden="true"></div>
-              <div class="spot" aria-hidden="true"></div>
-            </div>
-            <button class="take" type="button">Try it yourself</button>
+      <div class="stage-col reveal">
+        <div class="device" data-src="../lookpilot/app/" data-w="1180" data-h="820">
+          <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span class="progress"><span></span></span></div>
+          <div class="screen">
+            <iframe title="Look Pilot" tabindex="-1" loading="lazy"></iframe>
+            <div class="cursor" aria-hidden="true"></div>
+            <div class="spot" aria-hidden="true"></div>
           </div>
+          <button class="take" type="button">Try it yourself</button>
         </div>
+      </div>
+      <div class="chapters">
+        <article class="chapter" data-step="0">
+          <span class="step-k"><i>01</i>Problem</span>
+          <h3>Five constraints, every evening.</h3>
+          <p>Tomorrow's weather, an office dress code, what is clean, what I wore this week and colours that go together. Balancing all five each night is a chore.</p>
+        </article>
+        <article class="chapter" data-step="1">
+          <span class="step-k"><i>02</i>Method</span>
+          <h3>One question, one success measure.</h3>
+          <p>What should I wear tomorrow? The answer succeeds when I accept the outfit without changing anything.</p>
+          <ul class="facts">
+            <li>Laundry and recent wears remove pieces before any choice is made.</li>
+            <li>Style rules pick trousers first, then weather, formality, colour, material, layers and repetition.</li>
+          </ul>
+        </article>
+        <article class="chapter" data-step="2">
+          <span class="step-k"><i>03</i>Decisions</span>
+          <h3>Show it worn, change one piece.</h3>
+          <p>A list of garments is hard to judge. The outfit is rendered on a photo of me, and a swap changes that garment only.</p>
+          <ul class="models">
+            <li><b>Nano Banana 2</b><span>Person and clothing photos, first render</span></li>
+            <li><b>Ideogram 4.5 Precise Edit</b><span>One garment changed on the photo</span></li>
+          </ul>
+        </article>
+        <article class="chapter" data-step="3">
+          <span class="step-k"><i>04</i>Result</span>
+          <h3>One tap to plan tomorrow.</h3>
+          <div class="metrics">
+            <div><b data-count="1">1</b><span>outfit proposed per evening</span></div>
+            <div><b data-count="1">1</b><span>garment changed per swap</span></div>
+            <div><b data-count="2">2</b><span>AI image models</span></div>
+          </div>
+          <a class="cta" href="../lookpilot/">Try Look Pilot <span aria-hidden="true">→</span></a>
+        </article>
       </div>
     </section>
 
-    <section class="case" id="workbench" data-tour="workbench">
+    <section class="case" id="workbench" data-tour="workbench" style="--c:var(--wb)">
       <div class="case-head reveal">
-        <span class="kicker">Job Search Workbench</span>
-        <h2>The few roles worth applying to, out of thousands.</h2>
+        <span class="idx">02</span>
+        <div>
+          <span class="kicker">Job Search Workbench</span>
+          <h2>The whole job market, read every morning.</h2>
+          <p class="pitch">The workbench reads company career pages, drops what does not fit and scores the rest, so only the roles worth an application reach me.</p>
+        </div>
       </div>
-      <div class="case-body">
-        <div class="chapters">
-          <article class="chapter" data-step="0">
-            <span class="step-k"><i>01</i>Problem</span>
-            <h3>The right roles are scattered.</h3>
-            <p>Senior product roles sit on thousands of company career pages. Reading them one by one does not scale, and a keyword alert cannot tell a Head of Product from a Product Owner.</p>
-          </article>
-          <article class="chapter" data-step="1">
-            <span class="step-k"><i>02</i>Method</span>
-            <h3>Read everything, score what passes.</h3>
-            <ul class="facts">
-              <li>16 connectors read the documented public APIs of company job boards, every day.</li>
-              <li>Rules drop roles that miss my location, level or role type before any AI call.</li>
-              <li>An AI model scores the rest on five dimensions, from the full description.</li>
-            </ul>
-          </article>
-          <article class="chapter" data-step="2">
-            <span class="step-k"><i>03</i>Decisions</span>
-            <h3>Two scores, side by side.</h3>
-            <p>Every role gets an instant rule score. Roles that pass get an AI score with its reasons. Shown together, they reveal where rules and model disagree.</p>
-            <ul class="facts">
-              <li>Public sources only, no logins.</li>
-              <li>A CV or letter can only use facts from a registry I confirmed.</li>
-            </ul>
-          </article>
-          <article class="chapter" data-step="3">
-            <span class="step-k"><i>04</i>Result</span>
-            <h3>From the whole market to a shortlist.</h3>
-            <div class="funnel">
-              <div style="--w:100%"><b data-count="24565">24,565</b><span>roles read</span></div>
-              <div style="--w:62%"><b data-count="5119">5,119</b><span>companies</span></div>
-              <div style="--w:34%"><b data-count="706">706</b><span>pass my criteria</span></div>
-              <div style="--w:16%"><b data-count="81">81</b><span>applications</span></div>
-              <div style="--w:7%"><b data-count="9">9</b><span>interview processes</span></div>
-            </div>
-            <a class="cta" href="../workbench/">Try the workbench <span aria-hidden="true">→</span></a>
-          </article>
-        </div>
-        <div class="stage-col">
-          <div class="device" data-src="../workbench/app/" data-w="1240" data-h="800">
-            <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span class="progress"><span></span></span></div>
-            <div class="screen">
-              <iframe title="Job Search Workbench" tabindex="-1" loading="lazy"></iframe>
-              <div class="cursor" aria-hidden="true"></div>
-              <div class="spot" aria-hidden="true"></div>
-            </div>
-            <button class="take" type="button">Try it yourself</button>
+      <div class="stage-col reveal">
+        <div class="device" data-src="../workbench/app/" data-w="1240" data-h="800">
+          <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span class="progress"><span></span></span></div>
+          <div class="screen">
+            <iframe title="Job Search Workbench" tabindex="-1" loading="lazy"></iframe>
+            <div class="cursor" aria-hidden="true"></div>
+            <div class="spot" aria-hidden="true"></div>
           </div>
+          <button class="take" type="button">Try it yourself</button>
         </div>
+      </div>
+      <div class="chapters">
+        <article class="chapter" data-step="0">
+          <span class="step-k"><i>01</i>Problem</span>
+          <h3>The right roles are scattered.</h3>
+          <p>Senior product roles sit on thousands of company career pages. A keyword alert cannot tell a Head of Product from a Product Owner.</p>
+        </article>
+        <article class="chapter" data-step="1">
+          <span class="step-k"><i>02</i>Method</span>
+          <h3>Read everything, score what passes.</h3>
+          <ul class="facts">
+            <li>Connectors read the documented public APIs of company job boards, every day.</li>
+            <li>Rules drop roles that miss location, level or role type before any AI call.</li>
+            <li>An AI model scores the rest on five dimensions, from the full description.</li>
+          </ul>
+        </article>
+        <article class="chapter" data-step="2">
+          <span class="step-k"><i>03</i>Decisions</span>
+          <h3>Two scores, side by side.</h3>
+          <p>Every role gets an instant rule score. Roles that pass get an AI score with its reasons. Together they show where rules and model disagree.</p>
+          <ul class="facts">
+            <li>Public sources only, no logins.</li>
+            <li>A CV or letter can only use facts from a registry I confirmed.</li>
+          </ul>
+        </article>
+        <article class="chapter" data-step="3">
+          <span class="step-k"><i>04</i>Result</span>
+          <h3>From the whole market to a shortlist.</h3>
+          <div class="funnel">
+            <div style="--w:100%"><span>Every public role</span></div>
+            <div style="--w:66%"><span>Fits location, level and role type</span></div>
+            <div style="--w:40%"><span>Scored on five dimensions</span></div>
+            <div style="--w:18%"><span>Shortlist</span></div>
+          </div>
+          <a class="cta" href="../workbench/">Try the workbench <span aria-hidden="true">→</span></a>
+        </article>
+      </div>
+    </section>
+
+    <section class="case phone-case" id="aplomb" data-tour="aplomb" style="--c:var(--ap)">
+      <div class="case-head reveal">
+        <span class="idx">03</span>
+        <div>
+          <span class="kicker">Aplomb</span>
+          <h2>A coach that knows what today is for.</h2>
+          <p class="pitch">Aplomb turns a 24-week training and nutrition plan into one action a day: the session, the level, the meal that fits.</p>
+        </div>
+      </div>
+      <div class="stage-col reveal">
+        <div class="device phone" data-src="../aplomb/app/" data-w="390" data-h="780">
+          <div class="bar" aria-hidden="true"><span class="progress"><span></span></span></div>
+          <div class="screen">
+            <iframe title="Aplomb" tabindex="-1" loading="lazy"></iframe>
+            <div class="cursor" aria-hidden="true"></div>
+            <div class="spot" aria-hidden="true"></div>
+          </div>
+          <button class="take" type="button">Try it yourself</button>
+        </div>
+      </div>
+      <div class="chapters">
+        <article class="chapter" data-step="0">
+          <span class="step-k"><i>01</i>Problem</span>
+          <h3>A plan on paper says nothing about tonight.</h3>
+          <p>Sessions, levels, runs and a calorie target. Each evening I still had to work out whether to train, which session, at what level, and whether the day's meals fitted.</p>
+        </article>
+        <article class="chapter" data-step="1">
+          <span class="step-k"><i>02</i>Method</span>
+          <h3>Rules decide, the screen shows one action.</h3>
+          <ul class="facts">
+            <li>Three strength sessions and two runs a week, never two strength days in a row.</li>
+            <li>All sets at the top of the range twice in a row unlock the next level. A set under the range moves back one.</li>
+          </ul>
+        </article>
+        <article class="chapter" data-step="2">
+          <span class="step-k"><i>03</i>Decisions</span>
+          <h3>A meal is a photo, the numbers stay mine.</h3>
+          <p>The model returns foods and grams only. Calories and protein come from the app's own food table, and every quantity stays editable.</p>
+          <ul class="models">
+            <li><b>Claude, vision</b><span>Meal photo to foods and grams</span></li>
+            <li><b>Apple Health</b><span>Weigh-ins and runs, through a shortcut</span></li>
+          </ul>
+        </article>
+        <article class="chapter" data-step="3">
+          <span class="step-k"><i>04</i>Result</span>
+          <h3>Form first, then progress.</h3>
+          <div class="metrics">
+            <div><b data-count="16">16</b><span>exercises animated in 3D</span></div>
+            <div><b data-count="24">24</b><span>weeks planned</span></div>
+            <div><b data-count="139">139</b><span>foods in its table</span></div>
+          </div>
+          <a class="cta" href="../aplomb/">Try Aplomb <span aria-hidden="true">→</span></a>
+        </article>
       </div>
     </section>
   </main>
@@ -183,12 +242,6 @@
     <span>Alexandre Criseo</span>
     <span><a href="https://www.linkedin.com/in/alexandre-criseo/" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/alexandrecriseo/alexandrecriseo.github.io" target="_blank" rel="noopener">GitHub</a></span>
   </footer>
-</div>
-
-<div class="switch" role="group" aria-label="Motion level">
-  <button type="button" data-m="a">A Refined</button>
-  <button type="button" data-m="b">B Narrative</button>
-  <button type="button" data-m="c">C Experimental</button>
 </div>
 <script type="module" src="site.js"></script>
 </body>
