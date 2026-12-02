@@ -261,11 +261,11 @@ const scripts = {
     park: true,
     // Same origin: removing the journal makes the app rebuild its four fictional weeks on reload
     restore: () => { try { localStorage.removeItem("aplomb.journal"); } catch {} },
-    ready: (t) => t.find("Start", "button") && t.find("Session", "h1,h2,span,div"),
+    ready: (t) => t.find("Start", "button") && t.find("Full body", "h1,h2,span,div"),
     steps: [
       async (t, k) => {
         const body = [...t.doc.querySelectorAll("img")].sort((a, b) => b.width * b.height - a.width * a.height)[0]; await t.move(body, k, 900); await t.wait(500, k);
-        let card = t.find("Session", "h1,h2,span,div");
+        let card = t.find("Full body", "h1,h2,span,div");
         while (card && card.getBoundingClientRect().height < 110) card = card.parentElement; await t.move(card, k, 900); await t.wait(700, k);
       },
       async (t, k) => {
