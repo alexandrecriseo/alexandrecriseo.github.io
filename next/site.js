@@ -21,12 +21,10 @@ const revealIO = new IntersectionObserver((entries) => {
     if (!e.isIntersecting) continue;
     e.target.classList.add("in");
     e.target.querySelectorAll("[data-count]").forEach(countUp);
-    e.target.querySelectorAll(".funnel div").forEach((d, i) => setTimeout(() => d.style.setProperty("--grow", 1), 120 * i));
     revealIO.unobserve(e.target);
   }
 }, { threshold: 0.25 });
-document.querySelectorAll(".funnel div").forEach((d) => d.style.setProperty("--grow", 0));
-document.querySelectorAll(".reveal,.chapter").forEach((el) => revealIO.observe(el));
+document.querySelectorAll(".reveal,.card").forEach((el) => revealIO.observe(el));
 
 /* ---------- tour engine: drives the real app inside a same-origin iframe ---------- */
 class Cancelled extends Error {}
@@ -119,8 +117,11 @@ class Tour {
     await this.wait(500, tok);
   }
   progress(i) {
-    this.device.querySelector(".progress span").style.setProperty("--p", (i + 1) / this.script.steps.length);
-    this.section?.querySelectorAll(".chapter").forEach((c, j) => c.classList.toggle("now", j === i));
+    this.section?.querySelectorAll(".tabs button").forEach((b, j) => {
+      b.classList.toggle("done", j < i);
+      if (j === i) { b.classList.remove("now"); void b.offsetWidth; b.style.setProperty("--d", (this.script.dur?.[j] || 7) + "s"); b.classList.add("now"); }
+      else b.classList.remove("now");
+    });
   }
   async reset(tok) {
     this.spot(null);
@@ -161,13 +162,15 @@ class Tour {
     this.spot(null);
     this.device.classList.remove("touring");
     this.device.classList.add("live");
-    this.device.style.setProperty("--rx", "0deg"); this.device.style.setProperty("--ry", "0deg");
+    this.device.style.setProperty("--rx", "0deg");
+    this.section?.querySelectorAll(".tabs button").forEach((b) => b.classList.remove("now", "done"));
     this.frame.tabIndex = 0; this.frame.focus();
   }
 }
 
 const scripts = {
   lookpilot: {
+    dur: [4, 5, 8, 5],
     ready: (t) => t.find("Edit", "button"),
     steps: [
       async (t, k) => {
@@ -197,6 +200,7 @@ const scripts = {
     ],
   },
   workbench: {
+    dur: [5, 4, 6, 6],
     ready: (t) => t.doc.querySelector(".job-card"),
     snapshot: (t) => { const s = {}; const ls = t.win.localStorage; for (let i = 0; i < ls.length; i++) s[ls.key(i)] = ls.getItem(ls.key(i)); return s; },
     restore: (t) => {
@@ -233,6 +237,7 @@ const scripts = {
     ],
   },
   aplomb: {
+    dur: [5, 12, 12, 8],
     // Same origin: removing the journal makes the app rebuild its four fictional weeks on reload
     restore: () => { try { localStorage.removeItem("aplomb.journal"); } catch {} },
     ready: (t) => t.find("Start", "button") && t.find("Session", "h1,h2,span,div"),
@@ -286,7 +291,7 @@ const scripts = {
   },
 };
 
-const tours = [...document.querySelectorAll(".case[data-tour]")].map((sec) => {
+const tours = [...document.querySelectorAll(".product[data-tour]")].map((sec) => {
   const tour = new Tour(sec.querySelector(".device"), scripts[sec.dataset.tour]);
   tour.section = sec;
   return tour;
@@ -299,116 +304,117 @@ const nearIO = new IntersectionObserver((es) => es.forEach((e) => {
 }), { rootMargin: "800px 0px" });
 tours.forEach((t) => nearIO.observe(t.section));
 
+
 /* Each device plays its tour on a loop while it is on screen */
 const loopIO = new IntersectionObserver((es) => {
   for (const e of es) {
     const t = tours.find((x) => x.device === e.target);
-    if (e.isIntersecting) { if (!t.looping && !t.live) { t.looping = true; t.loop(); } }
-    else { t.looping = false; t.stop(); }
+    t.visible = e.isIntersecting;
+    if (e.isIntersecting) { if (!t.looping && !t.live && !t.manual) { t.looping = true; t.loop(); } }
+    else { t.looping = false; t.manual = false; clearTimeout(t.resume); t.stop(); }
   }
 }, { threshold: 0.35 });
 tours.forEach((t) => loopIO.observe(t.device));
 
-/* Depth: devices tilt as they arrive and follow the pointer */
-if (!reduce) {
-  let px = 0;
-  const tilt = () => {
-    const vh = innerHeight;
-    for (const t of tours) {
-      if (t.live) continue;
-      const r = t.device.getBoundingClientRect();
-      const off = Math.max(-1, Math.min(1, (r.top + r.height / 2 - vh / 2) / vh));
-      t.device.style.setProperty("--rx", (off * 9).toFixed(2) + "deg");
-      t.device.style.setProperty("--ry", (px * 5).toFixed(2) + "deg");
-    }
-  };
-  addEventListener("scroll", tilt, { passive: true });
-  addEventListener("pointermove", (e) => { px = e.clientX / innerWidth - 0.5; tilt(); }, { passive: true });
-  tilt();
+/* Walkthrough tabs jump the tour to a step, then the loop resumes */
+for (const t of tours) {
+  t.section.querySelectorAll(".tabs button").forEach((b, i) => b.addEventListener("click", async () => {
+    if (t.live) return;
+    t.looping = false; t.manual = true; clearTimeout(t.resume);
+    t.target = undefined;
+    await t.goto(i);
+    t.resume = setTimeout(() => { if (t.visible && !t.live && t.manual) { t.manual = false; t.looping = true; t.loop(); } }, 5000);
+  }));
 }
 
-/* ---------- Hero: every input swarms, then converges into one decision ---------- */
-const PRODUCTS = [
-  { c: [195, 137, 74], inputs: ["Tomorrow's forecast", "Office dress code", "Clean or in the wash", "Worn this week", "Colours that go together", "Materials", "Layers"] },
-  { c: [74, 114, 255], inputs: ["Thousands of career pages", "Location", "Seniority", "Role type", "Full description", "Salary range", "Remote policy"] },
-  { c: [255, 106, 46], inputs: ["24-week plan", "Last session", "Rest days", "Current level", "Meals so far", "Morning weigh-in", "Runs from Apple Health"] },
-];
+/* ---------- Scroll depth: hero screens and devices settle flat as they arrive ---------- */
+const heroTilt = document.querySelector(".hero .tilt");
+const heroShot = document.querySelector(".hero-shot");
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function onScroll() {
+  const vh = innerHeight;
+  if (heroTilt) {
+    const r = heroShot.getBoundingClientRect();
+    const k = clamp(1 - (r.top - vh * 0.15) / (vh * 0.6), 0, 1);
+    heroTilt.style.setProperty("--rx", (14 * (1 - k)).toFixed(2) + "deg");
+    heroTilt.style.setProperty("--sc", (0.96 + 0.04 * k).toFixed(3));
+  }
+  for (const t of tours) {
+    if (t.live) continue;
+    const r = t.device.getBoundingClientRect();
+    const k = clamp((vh - r.top) / (vh * 0.7), 0, 1);
+    t.device.style.setProperty("--rx", (12 * (1 - k)).toFixed(2) + "deg");
+  }
+  document.querySelector(".nav").classList.toggle("scrolled", scrollY > 8);
+}
+if (!reduce) { addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", onScroll); }
+onScroll();
+
+/* nav: highlight the section on screen */
+const navLinks = [...document.querySelectorAll(".nav nav a")];
 {
-  const hero = document.querySelector(".hero"), cv = document.getElementById("swarm"), g = cv.getContext("2d");
-  const stage = document.querySelector(".stage"), chipBox = stage.querySelector(".chips");
-  const outs = [...stage.querySelectorAll(".out")], picks = [...document.querySelectorAll(".picks a")];
-  const T = 8.6, ease = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
-  let W = 0, H = 0, dpr = 1, cx = 0, cy = 0, R = 0, card = null, P = [], chips = [], cur = -1, visible = true, mx = -9999, my = -9999;
-  const N = () => (innerWidth < 700 ? 800 : 2200);
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) navLinks.forEach((a) => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id));
+  }), { rootMargin: "-45% 0px -50% 0px" });
+  document.querySelectorAll("#lookpilot,#workbench,#aplomb,#about").forEach((s) => io.observe(s));
+}
+
+/* ---------- Cards: a soft light follows the pointer ---------- */
+document.querySelectorAll(".card").forEach((c) => c.addEventListener("pointermove", (e) => {
+  const r = c.getBoundingClientRect();
+  c.style.setProperty("--mx", e.clientX - r.left + "px");
+  c.style.setProperty("--my", e.clientY - r.top + "px");
+}));
+
+/* connectors light up in turn, like a morning run */
+document.querySelectorAll(".viz-grid").forEach((grid) => {
+  const cells = [...grid.children];
+  let i = 0, timer = null;
+  const tick = () => { cells.forEach((c, j) => c.classList.toggle("lit", j <= i % (cells.length + 4))); i++; };
+  new IntersectionObserver(([e]) => {
+    clearInterval(timer);
+    if (e.isIntersecting && !reduce) { i = 0; timer = setInterval(tick, 160); }
+    else if (reduce) cells.forEach((c) => c.classList.add("lit"));
+  }).observe(grid);
+});
+
+/* ---------- Hero: a field of points with depth, drifting toward the screens ---------- */
+{
+  const hero = document.querySelector(".hero"), cv = document.getElementById("field"), g = cv.getContext("2d");
+  let W = 0, H = 0, dpr = 1, P = [], visible = true, px = 0, py = 0, tx = 0, ty = 0;
+  const N = () => (innerWidth < 700 ? 260 : 700);
   function size() {
     dpr = Math.min(2, devicePixelRatio || 1);
     W = hero.clientWidth; H = hero.clientHeight;
     cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const h = hero.getBoundingClientRect(), s = stage.getBoundingClientRect();
-    cx = s.left - h.left + s.width / 2; cy = s.top - h.top + s.height / 2;
-    R = Math.min(Math.max(s.width, 320) * 0.85, 560);
-    fit(Math.max(0, cur));
-    const n = N();
-    if (P.length !== n) P = Array.from({ length: n }, () => ({ s: Math.random(), a: Math.random() * Math.PI * 2, r: 0.18 + 0.82 * Math.sqrt(Math.random()), u: Math.random(), v: Math.random(), x: cx, y: cy, z: 0.4 + Math.random() * 1.4 }));
-    for (const p of P) { p.x = cx + Math.cos(p.a) * p.r * R; p.y = cy + Math.sin(p.a) * p.r * R * 0.62; }
+    P = Array.from({ length: N() }, () => ({ x: Math.random() * 2 - 1, y: Math.random() * 2 - 1, z: Math.random() }));
   }
-  function fit(i) {
-    const ow = outs[i].offsetWidth || 280, oh = outs[i].offsetHeight || 380;
-    card = { x: cx - ow / 2, y: cy - oh / 2, w: ow, h: oh };
-  }
-  function setProduct(i) {
-    cur = i; fit(i);
-    picks.forEach((a, j) => a.classList.toggle("on", j === i));
-    chipBox.textContent = "";
-    const k = `rgb(${PRODUCTS[i].c.join(",")})`, list = PRODUCTS[i].inputs;
-    const sw = stage.clientWidth, sh = stage.clientHeight;
-    chips = list.map((text, j) => {
-      const el = document.createElement("span"); el.className = "chip"; el.textContent = text; el.style.setProperty("--k", k);
-      chipBox.appendChild(el);
-      const ang = -Math.PI / 2 + (j / list.length) * Math.PI * 2 + 0.3;
-      return { el, x: sw / 2 + Math.cos(ang) * sw * 0.5, y: sh / 2 + Math.sin(ang) * sh * 0.44, w: el.offsetWidth, h: el.offsetHeight, d: j * 0.12 };
-    });
-  }
-  function frame(now) {
+  function frame() {
     requestAnimationFrame(frame);
     if (!visible) return;
-    const time = now / 1000, i = Math.floor(time / T) % PRODUCTS.length, ph = time % T;
-    if (i !== cur) setProduct(i);
-    const conv = ph < 2.6 ? 0 : ph < 7.3 ? ease((ph - 2.6) / 1.3) : 1 - ease((ph - 7.3) / 1.0);
-    const hold = ph > 3.7 && ph < 7.4;
-    outs.forEach((o, j) => o.classList.toggle("on", hold && j === i));
-    const [r0, g0, b0] = PRODUCTS[i].c, sw = stage.clientWidth, sh = stage.clientHeight;
-    for (const c of chips) {
-      const inn = ease((ph - 0.2 - c.d) / 0.6), out = ease((ph - 2.3 - c.d * 0.5) / 0.9);
-      const fx = c.x + (sw / 2 - c.x) * out, fy = c.y + (sh / 2 - c.y) * out + Math.sin(time * 1.3 + c.d * 9) * 6 * (1 - out);
-      c.el.style.opacity = (inn * (1 - out)).toFixed(3);
-      c.el.style.transform = `translate(${(fx - c.w / 2).toFixed(1)}px,${(fy - c.h / 2).toFixed(1)}px) scale(${(1 - out * 0.4).toFixed(3)})`;
-    }
+    px += (tx - px) * 0.05; py += (ty - py) * 0.05;
     g.clearRect(0, 0, W, H);
-    const rot = time * 0.06;
+    const cx = W / 2, cy = H * 0.62, f = Math.max(W, H) * 0.55;
     for (const p of P) {
-      const a = p.a + rot * (0.6 + p.s), wob = Math.sin(time * 0.8 + p.s * 30) * 10;
-      const hx = cx + Math.cos(a) * (p.r * R + wob), hy = cy + Math.sin(a) * (p.r * R + wob) * 0.62;
-      const k = ease(conv * 1.35 - p.s * 0.35);
-      const tx = card.x + p.u * card.w, ty = card.y + p.v * card.h;
-      let dx = hx + (tx - hx) * k, dy = hy + (ty - hy) * k;
-      const ex = dx - mx, ey = dy - my, d2 = ex * ex + ey * ey;
-      if (d2 < 14400) { const f = (1 - Math.sqrt(d2) / 120) * 46; const d = Math.sqrt(d2) || 1; dx += (ex / d) * f; dy += (ey / d) * f; }
-      p.x += (dx - p.x) * 0.14; p.y += (dy - p.y) * 0.14;
-      const al = (hold ? 0.3 : 0.5 + 0.45 * k) * (0.55 + 0.45 * p.z / 1.8);
-      const mix = Math.max(k, 0.18);
-      g.fillStyle = `rgba(${Math.round(190 + (r0 - 190) * mix)},${Math.round(195 + (g0 - 195) * mix)},${Math.round(205 + (b0 - 205) * mix)},${al.toFixed(3)})`;
-      const sz = 0.6 + p.z * (1.3 + k * 0.5);
-      g.fillRect(p.x - sz / 2, p.y - sz / 2, sz, sz);
+      p.z -= 0.0009;
+      if (p.z <= 0.02) { p.z = 1; p.x = Math.random() * 2 - 1; p.y = Math.random() * 2 - 1; }
+      const s = 1 / (p.z * 2.4 + 0.25);
+      const x = cx + (p.x * f - px * 60 * (1 - p.z)) * s * 0.55, y = cy + (p.y * f * 0.7 - py * 40 * (1 - p.z)) * s * 0.55;
+      if (x < -10 || x > W + 10 || y < -10 || y > H + 10) continue;
+      const a = Math.min(1, (1 - p.z) * 1.3) * 0.5 * Math.min(1, p.z * 8);
+      const r = 0.5 + (1 - p.z) * 1.3;
+      g.fillStyle = `rgba(210,216,228,${a.toFixed(3)})`;
+      g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill();
     }
   }
-  size(); setProduct(0);
-  addEventListener("resize", () => { size(); setProduct(cur); });
-  hero.addEventListener("pointermove", (e) => { const h = hero.getBoundingClientRect(); mx = e.clientX - h.left; my = e.clientY - h.top; });
-  hero.addEventListener("pointerleave", () => { mx = my = -9999; });
+  size();
+  addEventListener("resize", size);
+  hero.addEventListener("pointermove", (e) => {
+    tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5;
+    heroTilt.style.setProperty("--px", tx.toFixed(3)); heroTilt.style.setProperty("--py", ty.toFixed(3));
+  });
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(hero);
-  if (reduce) { outs[0].classList.add("on"); picks[0].classList.add("on"); }
-  else requestAnimationFrame(frame);
+  if (!reduce) requestAnimationFrame(frame);
 }
 
 /* hero reveal on load */
