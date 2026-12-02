@@ -45,21 +45,25 @@ class Tour {
     this.frame = device.querySelector("iframe");
     this.cursor = device.querySelector(".cursor");
     // A phone keeps its own size and is scaled; a desktop app runs at real size in the frame width
-    this.fixed = !!device.dataset.w;
-    this.W = +device.dataset.w || 900; this.H = +device.dataset.h;
+    // Every app is drawn at a fixed size and scaled to fit, so the layout never gets squeezed.
+    // On a phone a desktop app runs at real size instead, where it switches to its narrow layout.
+    this.phone = device.classList.contains("phone");
+    this.W0 = +device.dataset.w; this.H0 = +device.dataset.h;
+    this.W = this.W0; this.H = this.H0;
     this.done = -1; this.token = 0; this.loaded = false;
     this.cx = this.W * 0.6; this.cy = this.H * 0.7;
     this.layout(); addEventListener("resize", () => this.layout());
   }
   layout() {
     const sw = this.screen.clientWidth;
-    if (this.fixed) {
+    if (this.phone || sw >= 700) {
+      this.W = this.W0; this.H = this.H0;
       this.scale = sw / this.W || 0.5;
       this.screen.style.height = this.H * this.scale + "px";
       Object.assign(this.frame.style, { width: this.W + "px", height: this.H + "px", transform: `scale(${this.scale})` });
     } else {
       this.scale = 1; this.W = sw;
-      const h = Math.round(Math.min(+this.device.dataset.h, Math.max(440, innerHeight * (sw < 600 ? 0.7 : 0.58))));
+      const h = Math.round(Math.max(440, innerHeight * 0.7)); this.H = h;
       this.screen.style.height = h + "px";
       Object.assign(this.frame.style, { width: sw + "px", height: h + "px", transform: "none" });
     }
@@ -68,7 +72,11 @@ class Tour {
   load() {
     if (this.loading) return this.loading;
     this.loading = new Promise((res) => {
-      this.frame.addEventListener("load", () => { this.loaded = true; setTimeout(res, 600); }, { once: true });
+      this.frame.addEventListener("load", () => {
+        this.loaded = true;
+        try { const st = this.doc.createElement("style"); st.textContent = "html,body{scrollbar-width:none}::-webkit-scrollbar{display:none}"; this.doc.head.appendChild(st); } catch (e) {}
+        setTimeout(res, 600);
+      }, { once: true });
       this.frame.src = this.device.dataset.src;
     });
     return this.loading;
@@ -353,14 +361,6 @@ function onScroll() {
 if (!reduce) { addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", onScroll); }
 onScroll();
 
-/* nav: highlight the section on screen */
-const navLinks = [...document.querySelectorAll(".nav nav a")];
-{
-  const io = new IntersectionObserver((es) => es.forEach((e) => {
-    if (e.isIntersecting) navLinks.forEach((a) => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id));
-  }), { rootMargin: "-45% 0px -50% 0px" });
-  document.querySelectorAll("#lookpilot,#workbench,#aplomb,#about").forEach((s) => io.observe(s));
-}
 
 /* ---------- Cards: a soft light follows the pointer ---------- */
 document.querySelectorAll(".card").forEach((c) => c.addEventListener("pointermove", (e) => {

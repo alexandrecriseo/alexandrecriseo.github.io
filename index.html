@@ -7,6 +7,9 @@
 <meta name="description" content="Alexandre Criseo, product leader in Paris. Products that weigh every input and hand back one good decision, used every day.">
 <meta name="theme-color" content="#08090a">
 <link rel="preload" href="assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
@@ -14,9 +17,14 @@
   <div class="wrap nav-in">
     <a class="brand" href="#top">Alexandre Criseo</a>
     <nav aria-label="Main">
-      <a href="#lookpilot">Look Pilot</a>
-      <a href="#workbench">Workbench</a>
-      <a href="#aplomb">Aplomb</a>
+      <div class="menu">
+        <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-products">Products<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5"/></svg></button>
+        <div class="menu-pop" id="menu-products">
+          <a href="lookpilot/"><b>Look Pilot</b><span>Tomorrow's outfit, ready the evening before</span></a>
+          <a href="workbench/"><b>Job Search Workbench</b><span>The roles worth an application, every morning</span></a>
+          <a href="aplomb/"><b>Aplomb</b><span>Today's training session and meals</span></a>
+        </div>
+      </div>
       <a href="about/">About</a>
     </nav>
     <a class="nav-cta" href="https://www.linkedin.com/in/alexandre-criseo/" target="_blank" rel="noopener">LinkedIn</a>
@@ -35,8 +43,8 @@
   <div class="wrap hero-shot-wrap">
     <div class="hero-shot" aria-hidden="true">
       <div class="tilt">
-        <figure class="win w-wb"><div class="wbar"><i></i><i></i><i></i><span>Job Search Workbench</span></div><img src="assets/img/hero-wb.webp" alt="" width="1480" height="954"></figure>
-        <figure class="win w-lp"><div class="wbar"><i></i><i></i><i></i><span>Look Pilot</span></div><img src="assets/img/hero-lp.webp" alt="" width="1400" height="972"></figure>
+        <figure class="win w-wb"><img src="assets/img/hero-wb.webp" alt="" width="1480" height="954"></figure>
+        <figure class="win w-lp"><img src="assets/img/hero-lp.webp" alt="" width="1400" height="972"></figure>
         <figure class="ph w-ap"><img src="assets/img/hero-ap.webp" alt="" width="600" height="1200"></figure>
       </div>
     </div>
@@ -89,8 +97,7 @@
         </div>
       </div>
       <div class="panel reveal">
-        <div class="device" data-src="lookpilot/app/" data-h="540">
-          <div class="bar"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i></div>
+        <div class="device narrow night" data-src="lookpilot/app/" data-w="1120" data-h="860">
           <div class="screen">
             <iframe title="Look Pilot" tabindex="-1" loading="lazy"></iframe>
             <div class="cursor" aria-hidden="true"></div>
@@ -150,8 +157,7 @@
         </div>
       </div>
       <div class="panel reveal">
-        <div class="device" data-src="workbench/app/" data-h="540">
-          <div class="bar"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i></div>
+        <div class="device" data-src="workbench/app/" data-w="1240" data-h="760">
           <div class="screen">
             <iframe title="Job Search Workbench" tabindex="-1" loading="lazy"></iframe>
             <div class="cursor" aria-hidden="true"></div>
@@ -309,7 +315,6 @@
       <h2 class="reveal">Let's talk product.</h2>
       <div class="final-cta reveal">
         <a class="btn" href="https://www.linkedin.com/in/alexandre-criseo/" target="_blank" rel="noopener">LinkedIn</a>
-        <a class="btn ghost" href="https://github.com/alexandrecriseo/alexandrecriseo.github.io" target="_blank" rel="noopener">GitHub</a>
       </div>
     </div>
   </section>
@@ -320,9 +325,10 @@
     <div class="brand-col"><p class="brand">Alexandre Criseo</p><p class="credit">Meal photo by <a href="https://www.flickr.com/photos/21001756@N06/4532239153" target="_blank" rel="noopener">Stacy Spensley</a>, <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>.</p></div>
     <div><h4>Products</h4><a href="lookpilot/">Look Pilot</a><a href="workbench/">Job Search Workbench</a><a href="aplomb/">Aplomb</a></div>
     <div><h4>About</h4><a href="about/">Career path</a></div>
-    <div><h4>Elsewhere</h4><a href="https://www.linkedin.com/in/alexandre-criseo/" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/alexandrecriseo/alexandrecriseo.github.io" target="_blank" rel="noopener">GitHub</a></div>
+    <div><h4>Elsewhere</h4><a href="https://www.linkedin.com/in/alexandre-criseo/" target="_blank" rel="noopener">LinkedIn</a></div>
   </div>
 </footer>
+<script src="assets/nav.js"></script>
 <script type="module" src="assets/site.js"></script>
 </body>
 </html>
