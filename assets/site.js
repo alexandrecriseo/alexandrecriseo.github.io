@@ -27,6 +27,16 @@ const revealIO = new IntersectionObserver((entries) => {
 document.querySelectorAll(".reveal,.card").forEach((el) => revealIO.observe(el));
 
 /* ---------- tour engine: drives the real app inside a same-origin iframe ---------- */
+// The apps share this origin's storage with their product pages: keep a copy and put it back after any tour
+const STORE = (() => { try { const s = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); s[k] = localStorage.getItem(k); } return s; } catch { return null; } })();
+function restoreStore() {
+  if (!STORE) return;
+  try {
+    for (const k of Object.keys(localStorage)) if (!(k in STORE)) localStorage.removeItem(k);
+    for (const [k, v] of Object.entries(STORE)) if (localStorage.getItem(k) !== v) localStorage.setItem(k, v);
+  } catch {}
+}
+addEventListener("pagehide", restoreStore);
 class Cancelled extends Error {}
 class Tour {
   constructor(device, script) {
@@ -35,16 +45,27 @@ class Tour {
     this.frame = device.querySelector("iframe");
     this.cursor = device.querySelector(".cursor");
     this.spotEl = device.querySelector(".spot");
-    this.W = +device.dataset.w; this.H = +device.dataset.h;
+    // A phone keeps its own size and is scaled; a desktop app runs at real size in the frame width
+    this.fixed = !!device.dataset.w;
+    this.W = +device.dataset.w || 900; this.H = +device.dataset.h;
     this.done = -1; this.token = 0; this.live = false; this.loaded = false;
     this.cx = this.W * 0.6; this.cy = this.H * 0.7;
     this.layout(); addEventListener("resize", () => this.layout());
-    device.querySelector(".take").addEventListener("click", () => this.takeOver());
+    this.takeBtn = device.querySelector(".take") || device.closest(".panel").querySelector(".take");
+    this.takeBtn.addEventListener("click", () => this.takeOver());
   }
   layout() {
-    this.scale = this.screen.clientWidth / this.W || 0.5;
-    this.screen.style.height = this.H * this.scale + "px";
-    Object.assign(this.frame.style, { width: this.W + "px", height: this.H + "px", transform: `scale(${this.scale})` });
+    const sw = this.screen.clientWidth;
+    if (this.fixed) {
+      this.scale = sw / this.W || 0.5;
+      this.screen.style.height = this.H * this.scale + "px";
+      Object.assign(this.frame.style, { width: this.W + "px", height: this.H + "px", transform: `scale(${this.scale})` });
+    } else {
+      this.scale = 1; this.W = sw;
+      const h = Math.round(Math.min(+this.device.dataset.h, Math.max(440, innerHeight * (sw < 600 ? 0.7 : 0.58))));
+      this.screen.style.height = h + "px";
+      Object.assign(this.frame.style, { width: sw + "px", height: h + "px", transform: "none" });
+    }
     this.place(this.cx, this.cy, true);
   }
   load() {
@@ -74,18 +95,44 @@ class Tour {
     this.cursor.style.transition = instant || this.fast ? "none" : "";
     this.cursor.style.transform = `translate(${x * this.scale}px,${y * this.scale}px)`;
   }
+  // Scroll inside the app only, never the page around it
+  reveal(el) {
+    let moved = false;
+    for (let n = el.parentElement; n && n !== this.doc.body && n !== this.doc.documentElement; n = n.parentElement) {
+      const cs = this.win.getComputedStyle(n);
+      if (!/(auto|scroll)/.test(cs.overflowY + cs.overflowX) || (n.scrollHeight <= n.clientHeight + 2 && n.scrollWidth <= n.clientWidth + 2)) continue;
+      const r = el.getBoundingClientRect(), pr = n.getBoundingClientRect();
+      let dy = 0, dx = 0;
+      if (r.top < pr.top + 8) dy = r.top - pr.top - 24; else if (r.bottom > pr.bottom - 8) dy = Math.min(r.bottom - pr.bottom + 24, r.top - pr.top - 24);
+      if (r.left < pr.left + 8) dx = r.left - pr.left - 24; else if (r.right > pr.right - 8) dx = Math.min(r.right - pr.right + 24, r.left - pr.left - 24);
+      if (dx || dy) { n.scrollBy({ top: dy, left: dx, behavior: this.fast ? "instant" : "smooth" }); moved = true; }
+    }
+    const se = this.doc.scrollingElement, r = el.getBoundingClientRect(), H = this.win.innerHeight;
+    let dy = 0;
+    if (r.top < 8) dy = r.top - 48; else if (r.bottom > H - 8) dy = Math.min(r.bottom - H + 48, r.top - 48);
+    if (dy) { se.scrollBy({ top: dy, behavior: this.fast ? "instant" : "smooth" }); moved = true; }
+    return moved;
+  }
   async move(el, tok, dur = 900) {
     if (!el) return;
-    el.scrollIntoView?.({ block: "nearest" });
+    if (this.reveal(el)) await this.wait(450, tok);
     const r = this.rect(el);
     this.place(r.x + Math.min(r.w / 2, 60), r.y + r.h / 2);
     await this.wait(dur, tok);
   }
+  // The highlight fades out, then fades in on its target once the cursor gets there
   spot(el) {
-    if (!el) { this.spotEl.classList.remove("on"); return; }
-    const r = this.rect(el), s = this.scale, p = 6;
-    Object.assign(this.spotEl.style, { left: (r.x - p) * s + "px", top: (r.y - p) * s + "px", width: (r.w + 2 * p) * s + "px", height: (r.h + 2 * p) * s + "px" });
-    this.spotEl.classList.add("on");
+    const sp = this.spotEl;
+    clearTimeout(this.spotT);
+    sp.classList.remove("on");
+    if (!el) return;
+    const show = () => {
+      if (!el.isConnected) return;
+      const r = this.rect(el), s = this.scale, p = 6;
+      Object.assign(sp.style, { left: (r.x - p) * s + "px", top: (r.y - p) * s + "px", width: (r.w + 2 * p) * s + "px", height: (r.h + 2 * p) * s + "px" });
+      sp.classList.add("on");
+    };
+    if (this.fast) show(); else this.spotT = setTimeout(show, 650);
   }
   async click(el, tok) {
     if (!el) return;
@@ -123,14 +170,20 @@ class Tour {
       else b.classList.remove("now");
     });
   }
+  // Back to a clean app. The very first run reuses the frame preloaded just before it showed up.
+  clean() {
+    restoreStore();
+    if (this.script.restore) this.script.restore(this);
+    this.loading = null; this.loaded = false;
+  }
   async reset(tok) {
     this.spot(null);
-    if (this.script.restore) this.script.restore(this);
-    this.loading = null; this.loaded = false; this.done = -1; this.dirty = false;
+    if (this.used || !this.loading) this.clean();
+    this.used = true; this.done = -1; this.dirty = false;
     await this.load(); this.check(tok);
     if (this.script.ready) await this.until(() => this.script.ready(this), tok, 15000);
-    if (this.script.snapshot && !this.snap) this.snap = this.script.snapshot(this);
   }
+  park() { if (!this.live && this.script.park) { this.frame.src = "about:blank"; this.loading = null; this.loaded = false; this.used = true; } }
   async goto(step) {
     if (this.live || step === this.target) return;
     this.target = step;
@@ -151,25 +204,35 @@ class Tour {
       for (;;) {
         await this.reset(tok);
         this.device.classList.add("touring");
-        for (let i = 0; i < this.script.steps.length; i++) { this.progress(i); await this.script.steps[i](this, tok); this.done = i; await this.wait(900, tok); }
+        for (let i = 0; i < this.script.steps.length; i++) { this.progress(i); this.dirty = true; await this.script.steps[i](this, tok); this.done = i; this.dirty = false; await this.wait(900, tok); }
         await this.wait(1800, tok);
       }
     } catch (e) { if (!(e instanceof Cancelled)) console.error(e); }
   }
   stop() { this.token++; this.target = undefined; }
-  takeOver() {
-    this.live = true; this.token++;
+  // Hand over a fresh app, then let the reader use it
+  async takeOver() {
+    if (this.live) return;
+    this.live = true; this.token++; this.target = undefined; clearTimeout(this.resume);
     this.spot(null);
     this.device.classList.remove("touring");
     this.device.classList.add("live");
     this.section?.querySelectorAll(".tabs button").forEach((b) => b.classList.remove("now", "done"));
+    this.clean(); this.used = true; this.done = -1; this.dirty = false;
+    await this.load();
     this.frame.tabIndex = 0; this.frame.focus();
+  }
+  leave() {
+    if (!this.live) return;
+    this.live = false; this.dirty = true;
+    this.device.classList.remove("live");
+    this.frame.tabIndex = -1;
   }
 }
 
 const scripts = {
   lookpilot: {
-    dur: [4, 5, 8, 5],
+    dur: [4.3, 4.4, 9.3, 8.5],
     ready: (t) => t.find("Edit", "button"),
     steps: [
       async (t, k) => {
@@ -199,15 +262,8 @@ const scripts = {
     ],
   },
   workbench: {
-    dur: [5, 4, 6, 6],
+    dur: [4.7, 4.8, 5.4, 8.7],
     ready: (t) => t.doc.querySelector(".job-card"),
-    snapshot: (t) => { const s = {}; const ls = t.win.localStorage; for (let i = 0; i < ls.length; i++) s[ls.key(i)] = ls.getItem(ls.key(i)); return s; },
-    restore: (t) => {
-      if (!t.snap || !t.loaded) return;
-      const ls = t.win.localStorage, own = (k) => !/^(aplomb|tomorrow-fit)/.test(k);
-      for (const k of Object.keys(ls)) if (own(k) && !(k in t.snap)) ls.removeItem(k);
-      for (const [a, b] of Object.entries(t.snap)) if (own(a)) ls.setItem(a, b);
-    },
     steps: [
       async (t, k) => {
         for (const c of [...t.doc.querySelectorAll(".col-head")].slice(0, 4)) { t.spot(c); await t.move(c, k, 600); }
@@ -236,7 +292,8 @@ const scripts = {
     ],
   },
   aplomb: {
-    dur: [5, 12, 12, 8],
+    dur: [4.8, 15.7, 11.3, 13.4],
+    park: true,
     // Same origin: removing the journal makes the app rebuild its four fictional weeks on reload
     restore: () => { try { localStorage.removeItem("aplomb.journal"); } catch {} },
     ready: (t) => t.find("Start", "button") && t.find("Session", "h1,h2,span,div"),
@@ -310,7 +367,7 @@ const loopIO = new IntersectionObserver((es) => {
     const t = tours.find((x) => x.device === e.target);
     t.visible = e.isIntersecting;
     if (e.isIntersecting) { if (!t.looping && !t.live && !t.manual) { t.looping = true; t.loop(); } }
-    else { t.looping = false; t.manual = false; clearTimeout(t.resume); t.stop(); }
+    else if (!t.live) { t.looping = false; t.manual = false; clearTimeout(t.resume); t.stop(); t.park(); }
   }
 }, { threshold: 0.35 });
 tours.forEach((t) => loopIO.observe(t.device));
@@ -318,7 +375,7 @@ tours.forEach((t) => loopIO.observe(t.device));
 /* Walkthrough tabs jump the tour to a step, then the loop resumes */
 for (const t of tours) {
   t.section.querySelectorAll(".tabs button").forEach((b, i) => b.addEventListener("click", async () => {
-    if (t.live) return;
+    t.leave();
     t.looping = false; t.manual = true; clearTimeout(t.resume);
     t.target = undefined;
     await t.goto(i);
@@ -375,7 +432,7 @@ document.querySelectorAll(".viz-grid").forEach((grid) => {
 {
   const hero = document.querySelector(".hero"), cv = document.getElementById("field"), g = cv.getContext("2d");
   let W = 0, H = 0, dpr = 1, P = [], visible = true, px = 0, py = 0, tx = 0, ty = 0;
-  const N = () => (innerWidth < 700 ? 260 : 700);
+  const N = () => (innerWidth < 700 ? 140 : 350);
   function size() {
     dpr = Math.min(2, devicePixelRatio || 1);
     W = hero.clientWidth; H = hero.clientHeight;

@@ -34,5 +34,6 @@ body.is-phone{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items
 .credits a{color:var(--muted)}
 @media (prefers-reduced-motion:reduce){.sk i{animation:none}}
 @media (max-width:1100px){body.is-phone{grid-template-columns:1fr;justify-items:center}.is-phone .side,.credits{justify-self:center;max-width:390px}}
-@media (max-width:900px){body:not(.is-phone){display:block;padding:0;min-height:0}body:not(.is-phone) .side{display:none}.window{position:fixed;inset:0;border:0;border-radius:0;box-shadow:none}.bar{display:none}.window iframe{height:100vh;height:100dvh;min-height:0}}
-@media (max-width:640px){body.is-phone{display:block;padding:0;min-height:0}.is-phone .side,.credits{display:none}.phone{position:fixed;inset:0;width:auto;height:auto;border:0;border-radius:0;box-shadow:none}}
+/* phones: a slim top bar keeps the way back to the portfolio */
+@media (max-width:900px){body:not(.is-phone){display:block;padding:0;min-height:0}body:not(.is-phone) .side>*:not(.back){display:none}body:not(.is-phone) .side{position:fixed;inset:0 0 auto;height:44px;padding:0 16px;justify-content:center;background:var(--bg);border-bottom:1px solid var(--line);z-index:2}.side .back{margin:0}.window{position:fixed;inset:44px 0 0;border:0;border-radius:0;box-shadow:none}.bar{display:none}.window iframe{height:calc(100dvh - 44px);min-height:0}}
+@media (max-width:640px){body.is-phone{display:block;padding:0;min-height:0}.is-phone .side>*:not(.back),.credits{display:none}.is-phone .side{position:fixed;inset:0 0 auto;max-width:none;height:44px;padding:0 16px;justify-content:center;background:var(--bg);border-bottom:1px solid var(--line);z-index:2}.phone{position:fixed;inset:44px 0 0;width:auto;height:auto;border:0;border-radius:0;box-shadow:none}}
