@@ -95,6 +95,7 @@ h2{font-size:clamp(32px,4vw,48px);line-height:1.06;letter-spacing:-.028em}
 .tabs button::before{content:"";position:absolute;left:0;top:-1px;height:1px;width:100%;background:#fff;transform:scaleX(0);transform-origin:left}
 .tabs button.now{color:var(--fg)}
 .tabs button.now::before{animation:fill var(--d,9s) linear forwards}
+.tabs button.hold::before{animation-play-state:paused}
 .tabs button.done::before{transform:scaleX(1);opacity:.25}
 .tabs small{display:block;font-weight:400;font-size:13px;color:var(--faint);line-height:1.45}
 @keyframes fill{to{transform:scaleX(1)}}
@@ -107,6 +108,10 @@ h2{font-size:clamp(32px,4vw,48px);line-height:1.06;letter-spacing:-.028em}
 .screen iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;pointer-events:none;background:#fff}
 .cursor{position:absolute;left:0;top:0;width:22px;height:22px;z-index:3;pointer-events:none;opacity:0;transition:transform .9s var(--ease),opacity .3s;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 2l15 9.5-6.6 1.3L16 20l-2.9 1.4-3.6-7.2L4 18.6z' fill='%2316181d' stroke='%23fff' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
 .device.touring .cursor{opacity:1}
+.screen iframe{transition:opacity .2s}
+.screen.switching iframe,.screen.switching .cursor{opacity:0;transition:none}
+.screen.switching::after{content:"";position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px;border-radius:50%;border:2px solid rgba(128,128,128,.25);border-top-color:rgba(128,128,128,.8);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 .cursor.click::after{content:"";position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;border:2px solid #16181d;animation:ripple .5s var(--ease) forwards}
 @keyframes ripple{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}
 

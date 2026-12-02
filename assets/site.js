@@ -154,9 +154,11 @@ class Tour {
     el.dispatchEvent(new this.win.Event("change", { bubbles: true }));
     await this.wait(500, tok);
   }
-  progress(i) {
+  // hold: the tab is selected at once, its bar waits until the step really starts
+  progress(i, hold = false) {
     this.section?.querySelectorAll(".tabs button").forEach((b, j) => {
       b.classList.toggle("done", j < i);
+      b.classList.toggle("hold", j === i && hold);
       if (j === i) { b.classList.remove("now"); void b.offsetWidth; b.style.setProperty("--d", (this.script.dur?.[j] || 7) + "s"); b.classList.add("now"); }
       else b.classList.remove("now");
     });
@@ -178,21 +180,27 @@ class Tour {
     if (step === this.target) return;
     this.target = step;
     const tok = ++this.token;
+    // The click shows at once: tab selected, old step hidden while the app gets to the new one
+    const jump = !this.loaded || step <= this.done || this.dirty || this.done < step - 1;
+    this.progress(step, true);
+    if (jump) { this.screen.classList.add("switching"); this.device.classList.remove("touring"); }
     try {
       if (!this.loaded || step <= this.done || this.dirty) await this.reset(tok);
       this.dirty = true;
-      this.device.classList.add("touring");
       while (this.done < step - 1) { this.fast = true; await this.script.steps[this.done + 1](this, tok); this.fast = false; this.done++; }
+      this.screen.classList.remove("switching");
+      this.device.classList.add("touring");
       this.progress(step);
       await this.script.steps[step](this, tok);
       this.done = step; this.dirty = false;
-    } catch (e) { this.fast = false; if (!(e instanceof Cancelled)) console.error(e); }
+    } catch (e) { this.fast = false; if (!(e instanceof Cancelled)) { this.screen.classList.remove("switching"); console.error(e); } }
   }
   async loop() {
     const tok = ++this.token;
     try {
       for (;;) {
         await this.reset(tok);
+        this.screen.classList.remove("switching");
         this.device.classList.add("touring");
         for (let i = 0; i < this.script.steps.length; i++) { this.progress(i); this.dirty = true; await this.script.steps[i](this, tok); this.done = i; this.dirty = false; await this.wait(900, tok); }
         await this.wait(1800, tok);
