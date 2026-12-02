@@ -44,15 +44,12 @@ class Tour {
     this.screen = device.querySelector(".screen");
     this.frame = device.querySelector("iframe");
     this.cursor = device.querySelector(".cursor");
-    this.spotEl = device.querySelector(".spot");
     // A phone keeps its own size and is scaled; a desktop app runs at real size in the frame width
     this.fixed = !!device.dataset.w;
     this.W = +device.dataset.w || 900; this.H = +device.dataset.h;
-    this.done = -1; this.token = 0; this.live = false; this.loaded = false;
+    this.done = -1; this.token = 0; this.loaded = false;
     this.cx = this.W * 0.6; this.cy = this.H * 0.7;
     this.layout(); addEventListener("resize", () => this.layout());
-    this.takeBtn = device.querySelector(".take") || device.closest(".panel").querySelector(".take");
-    this.takeBtn.addEventListener("click", () => this.takeOver());
   }
   layout() {
     const sw = this.screen.clientWidth;
@@ -78,7 +75,7 @@ class Tour {
   }
   get doc() { return this.frame.contentDocument; }
   get win() { return this.frame.contentWindow; }
-  check(tok) { if (tok !== this.token || this.live) throw new Cancelled(); }
+  check(tok) { if (tok !== this.token) throw new Cancelled(); }
   async wait(ms, tok) { if (this.fast) return; await new Promise((r) => setTimeout(r, ms)); this.check(tok); }
   async until(fn, tok, ms = 6000) {
     const t0 = Date.now();
@@ -119,20 +116,6 @@ class Tour {
     const r = this.rect(el);
     this.place(r.x + Math.min(r.w / 2, 60), r.y + r.h / 2);
     await this.wait(dur, tok);
-  }
-  // The highlight fades out, then fades in on its target once the cursor gets there
-  spot(el) {
-    const sp = this.spotEl;
-    clearTimeout(this.spotT);
-    sp.classList.remove("on");
-    if (!el) return;
-    const show = () => {
-      if (!el.isConnected) return;
-      const r = this.rect(el), s = this.scale, p = 6;
-      Object.assign(sp.style, { left: (r.x - p) * s + "px", top: (r.y - p) * s + "px", width: (r.w + 2 * p) * s + "px", height: (r.h + 2 * p) * s + "px" });
-      sp.classList.add("on");
-    };
-    if (this.fast) show(); else this.spotT = setTimeout(show, 650);
   }
   async click(el, tok) {
     if (!el) return;
@@ -177,15 +160,14 @@ class Tour {
     this.loading = null; this.loaded = false;
   }
   async reset(tok) {
-    this.spot(null);
     if (this.used || !this.loading) this.clean();
     this.used = true; this.done = -1; this.dirty = false;
     await this.load(); this.check(tok);
     if (this.script.ready) await this.until(() => this.script.ready(this), tok, 15000);
   }
-  park() { if (!this.live && this.script.park) { this.frame.src = "about:blank"; this.loading = null; this.loaded = false; this.used = true; } }
+  park() { if (this.script.park) { this.frame.src = "about:blank"; this.loading = null; this.loaded = false; this.used = true; } }
   async goto(step) {
-    if (this.live || step === this.target) return;
+    if (step === this.target) return;
     this.target = step;
     const tok = ++this.token;
     try {
@@ -210,24 +192,6 @@ class Tour {
     } catch (e) { if (!(e instanceof Cancelled)) console.error(e); }
   }
   stop() { this.token++; this.target = undefined; }
-  // Hand over a fresh app, then let the reader use it
-  async takeOver() {
-    if (this.live) return;
-    this.live = true; this.token++; this.target = undefined; clearTimeout(this.resume);
-    this.spot(null);
-    this.device.classList.remove("touring");
-    this.device.classList.add("live");
-    this.section?.querySelectorAll(".tabs button").forEach((b) => b.classList.remove("now", "done"));
-    this.clean(); this.used = true; this.done = -1; this.dirty = false;
-    await this.load();
-    this.frame.tabIndex = 0; this.frame.focus();
-  }
-  leave() {
-    if (!this.live) return;
-    this.live = false; this.dirty = true;
-    this.device.classList.remove("live");
-    this.frame.tabIndex = -1;
-  }
 }
 
 const scripts = {
@@ -236,28 +200,24 @@ const scripts = {
     ready: (t) => t.find("Edit", "button"),
     steps: [
       async (t, k) => {
-        const w = t.find("feels");
-        t.spot(w); await t.move(w, k);
+        const w = t.find("feels"); await t.move(w, k);
         await t.move(t.find("Rain risk"), k); await t.wait(700, k);
       },
       async (t, k) => {
         for (const n of ["Light blue oxford shirt", "Navy merino crewneck", "Olive cotton trousers", "Navy chore jacket"]) {
-          const el = t.find(n); const row = el?.closest("li,div") || el;
-          t.spot(row); await t.move(el, k, 650);
+          const el = t.find(n); const row = el?.closest("li,div") || el; await t.move(el, k, 650);
         }
-        t.spot(null);
       },
       async (t, k) => {
         await t.click(t.find("Edit", "button"), k);
         await t.click(t.find("Trousers", "button"), k);
-        const sand = t.find("Sand linen trousers", "button");
-        t.spot(sand); await t.click(sand, k); t.spot(null);
+        const sand = t.find("Sand linen trousers", "button"); await t.click(sand, k);
         await t.wait(3800, k);
       },
       async (t, k) => {
         await t.click(t.find("Done", "button"), k);
         const img = [...t.doc.querySelectorAll("img")].sort((a, b) => b.width * b.height - a.width * a.height)[0];
-        await t.wait(600, k); t.spot(img); await t.move(img, k); await t.wait(1500, k); t.spot(null);
+        await t.wait(600, k); await t.move(img, k); await t.wait(1500, k);
       },
     ],
   },
@@ -266,12 +226,10 @@ const scripts = {
     ready: (t) => t.doc.querySelector(".job-card"),
     steps: [
       async (t, k) => {
-        for (const c of [...t.doc.querySelectorAll(".col-head")].slice(0, 4)) { t.spot(c); await t.move(c, k, 600); }
-        t.spot(null); await t.wait(400, k);
+        for (const c of [...t.doc.querySelectorAll(".col-head")].slice(0, 4)) { await t.move(c, k, 600); } await t.wait(400, k);
       },
       async (t, k) => {
-        const s = t.doc.querySelector("input.search, .toolbar input");
-        t.spot(s); await t.type(s, "founding", k); t.spot(null);
+        const s = t.doc.querySelector("input.search, .toolbar input"); await t.type(s, "founding", k);
         await t.wait(900, k);
       },
       async (t, k) => {
@@ -279,12 +237,11 @@ const scripts = {
         await t.click(card, k);
         await t.until(() => t.find("Heuristic"), k, 3000);
         let box = t.find("Scores", "div,h3,h4,span,p");
-        while (box && box.getBoundingClientRect().height < 120) box = box.parentElement;
-        t.spot(box); await t.move(box, k, 900); await t.wait(1500, k); t.spot(null);
+        while (box && box.getBoundingClientRect().height < 120) box = box.parentElement; await t.move(box, k, 900); await t.wait(1500, k);
       },
       async (t, k) => {
         const sel = [...t.doc.querySelectorAll("select")].find((s) => [...s.options].some((o) => o.textContent.trim() === "Shortlist") && [...s.options].some((o) => o.textContent.trim() === "Discovered"));
-        if (sel) { const opt = [...sel.options].find((o) => o.textContent.trim() === "Applied"); t.spot(sel); await t.choose(sel, opt.value, k); t.spot(null); }
+        if (sel) { const opt = [...sel.options].find((o) => o.textContent.trim() === "Applied"); await t.choose(sel, opt.value, k); }
         await t.wait(900, k);
         await t.click(t.find("✕", "button"), k);
         await t.wait(1200, k);
@@ -299,11 +256,9 @@ const scripts = {
     ready: (t) => t.find("Start", "button") && t.find("Session", "h1,h2,span,div"),
     steps: [
       async (t, k) => {
-        const body = [...t.doc.querySelectorAll("img")].sort((a, b) => b.width * b.height - a.width * a.height)[0];
-        t.spot(body); await t.move(body, k, 900); await t.wait(500, k);
+        const body = [...t.doc.querySelectorAll("img")].sort((a, b) => b.width * b.height - a.width * a.height)[0]; await t.move(body, k, 900); await t.wait(500, k);
         let card = t.find("Session", "h1,h2,span,div");
-        while (card && card.getBoundingClientRect().height < 110) card = card.parentElement;
-        t.spot(card); await t.move(card, k, 900); await t.wait(700, k); t.spot(null);
+        while (card && card.getBoundingClientRect().height < 110) card = card.parentElement; await t.move(card, k, 900); await t.wait(700, k);
       },
       async (t, k) => {
         await t.click(t.find("Start", "button"), k);
@@ -321,8 +276,7 @@ const scripts = {
         t.win.location.hash = "#/";
         await t.until(() => t.find("Meals", "a,button"), k);
         await t.click(t.find("Meals", "a,button"), k);
-        const shoot = await t.until(() => t.find("Take a photo", "button"), k);
-        t.spot(shoot); await t.tap(shoot, k); t.spot(null);
+        const shoot = await t.until(() => t.find("Take a photo", "button"), k); await t.tap(shoot, k);
         const w = t.win; w.__photoDemo = "avocado-toast";
         const blob = await (await w.fetch("demo/repas/avocado-toast.jpg")).blob();
         const dt = new w.DataTransfer(); dt.items.add(new w.File([blob], "meal.jpg", { type: "image/jpeg" }));
@@ -330,7 +284,7 @@ const scripts = {
         input.files = dt.files; input.dispatchEvent(new w.Event("change", { bubbles: true }));
         const egg = await t.until(() => t.find("Whole egg"), k, 8000);
         let list = egg; while (list && list.getBoundingClientRect().height < 150) list = list.parentElement;
-        await t.wait(400, k); t.spot(list); await t.move(egg, k, 900); await t.wait(1200, k); t.spot(null);
+        await t.wait(400, k); await t.move(egg, k, 900); await t.wait(1200, k);
         await t.click(t.find("Save", "button"), k);
         await t.until(() => t.find("Take a photo", "button"), k);
         await t.wait(1000, k);
@@ -339,7 +293,7 @@ const scripts = {
         await t.until(() => t.find("Progress", "a,button"), k);
         await t.click(t.find("Progress", "a,button"), k);
         const chart = await t.until(() => t.win.location.hash.startsWith("#/progres") && [...t.doc.querySelectorAll("svg")].find((g) => g.getBoundingClientRect().height > 200), k);
-        await t.wait(500, k); t.spot(chart); await t.move(chart, k, 900); await t.wait(900, k); t.spot(null);
+        await t.wait(500, k); await t.move(chart, k, 900); await t.wait(900, k);
         await t.click(t.find("Month", "button"), k); await t.wait(1400, k);
         await t.click(t.find("Waist", "button"), k); await t.wait(1600, k);
       },
@@ -366,8 +320,8 @@ const loopIO = new IntersectionObserver((es) => {
   for (const e of es) {
     const t = tours.find((x) => x.device === e.target);
     t.visible = e.isIntersecting;
-    if (e.isIntersecting) { if (!t.looping && !t.live && !t.manual) { t.looping = true; t.loop(); } }
-    else if (!t.live) { t.looping = false; t.manual = false; clearTimeout(t.resume); t.stop(); t.park(); }
+    if (e.isIntersecting) { if (!t.looping && !t.manual) { t.looping = true; t.loop(); } }
+    else { t.looping = false; t.manual = false; clearTimeout(t.resume); t.stop(); t.park(); }
   }
 }, { threshold: 0.35 });
 tours.forEach((t) => loopIO.observe(t.device));
@@ -375,11 +329,10 @@ tours.forEach((t) => loopIO.observe(t.device));
 /* Walkthrough tabs jump the tour to a step, then the loop resumes */
 for (const t of tours) {
   t.section.querySelectorAll(".tabs button").forEach((b, i) => b.addEventListener("click", async () => {
-    t.leave();
     t.looping = false; t.manual = true; clearTimeout(t.resume);
     t.target = undefined;
     await t.goto(i);
-    t.resume = setTimeout(() => { if (t.visible && !t.live && t.manual) { t.manual = false; t.looping = true; t.loop(); } }, 5000);
+    t.resume = setTimeout(() => { if (t.visible && t.manual) { t.manual = false; t.looping = true; t.loop(); } }, 5000);
   }));
 }
 
