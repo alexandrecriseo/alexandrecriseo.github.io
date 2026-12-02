@@ -162,7 +162,6 @@ class Tour {
     this.spot(null);
     this.device.classList.remove("touring");
     this.device.classList.add("live");
-    this.device.style.setProperty("--rx", "0deg");
     this.section?.querySelectorAll(".tabs button").forEach((b) => b.classList.remove("now", "done"));
     this.frame.tabIndex = 0; this.frame.focus();
   }
@@ -327,7 +326,7 @@ for (const t of tours) {
   }));
 }
 
-/* ---------- Scroll depth: hero screens and devices settle flat as they arrive ---------- */
+/* ---------- Scroll depth: the hero screens settle flat as they arrive ---------- */
 const heroTilt = document.querySelector(".hero .tilt");
 const heroShot = document.querySelector(".hero-shot");
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -338,12 +337,6 @@ function onScroll() {
     const k = clamp(1 - (r.top - vh * 0.15) / (vh * 0.6), 0, 1);
     heroTilt.style.setProperty("--rx", (14 * (1 - k)).toFixed(2) + "deg");
     heroTilt.style.setProperty("--sc", (0.96 + 0.04 * k).toFixed(3));
-  }
-  for (const t of tours) {
-    if (t.live) continue;
-    const r = t.device.getBoundingClientRect();
-    const k = clamp((vh - r.top) / (vh * 0.7), 0, 1);
-    t.device.style.setProperty("--rx", (12 * (1 - k)).toFixed(2) + "deg");
   }
   document.querySelector(".nav").classList.toggle("scrolled", scrollY > 8);
 }
