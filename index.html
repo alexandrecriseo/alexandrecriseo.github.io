@@ -1,334 +1,340 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
 <title>Alexandre Criseo</title>
-<meta name="description" content="Alexandre Criseo, product leader in Paris. Former CPO at Ekie and Product Director at Fintecture. Three products I built and use every day.">
-<meta name="theme-color" content="#08090a">
-<link rel="preload" href="assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="icon" href="favicon.ico" sizes="32x32">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="assets/site.css">
-</head>
-<body>
-<header class="nav">
-  <div class="wrap nav-in">
-    <a class="brand" href="#top">Alexandre Criseo</a>
-    <nav aria-label="Main">
-      <div class="menu">
-        <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-products">Products<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5"/></svg></button>
-        <div class="menu-pop" id="menu-products">
-          <a href="lookpilot/"><b>Look Pilot</b><span>Tomorrow's outfit, ready the evening before</span></a>
-          <a href="workbench/"><b>Job Search Workbench</b><span>The roles worth an application, every morning</span></a>
-          <a href="aplomb/"><b>Aplomb</b><span>Today's training session and meals</span></a>
-        </div>
-      </div>
-      <a href="about/">About</a>
-    </nav>
-    <a class="nav-cta" href="https://www.linkedin.com/in/alexandre-criseo/" target="_blank" rel="noopener">LinkedIn</a>
-  </div>
-</header>
+<meta name="description" content="Product leader in Paris. First PM, then Product Director at Fintecture, CPO at Ekie. Four career books and three products to open.">
+<meta name="theme-color" content="#10201f">
+<link rel="canonical" href="https://alexandrecriseo.github.io/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://alexandrecriseo.github.io/"><meta property="og:title" content="Alexandre Criseo, product leader"><meta property="og:description" content="Product leader in Paris. First PM, then Product Director at Fintecture, CPO at Ekie. Four career books and three products to open.">
+<meta property="og:image" content="https://alexandrecriseo.github.io/room/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="An illustrated room with a window on the port of Sète and a bookcase"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon.ico" sizes="32x32"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="room/f/caprasimo.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="room/f/instrument-sans-var.woff2" as="font" type="font/woff2" crossorigin>
+<script type="importmap">{"imports":{"three":"./room/js/three.module.min.js","three/addons/geometries/RoundedBoxGeometry.js":"./room/js/RoundedBoxGeometry.js"}}</script>
+<link rel="modulepreload" href="room/js/three.module.min.js"><link rel="modulepreload" href="room/js/books.js"><link rel="modulepreload" href="room/js/views.js"><link rel="modulepreload" href="room/js/cat.js"><link rel="modulepreload" href="room/js/coats.js"><link rel="preload" as="image" href="room/img/cloth.webp"><link rel="modulepreload" href="room/js/RoundedBoxGeometry.js">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 
-<section class="hero" id="top" aria-label="Introduction">
-  <canvas id="field" aria-hidden="true"></canvas>
-  <div class="wrap">
-    <h1 class="reveal">Many inputs.<br>One good decision.</h1>
-    <div class="hero-row reveal">
-      <p>Product leader in Paris, most recently CPO at Ekie. Before that, five years at Fintecture, where I built the product team and took Smart Transfer to €100M a month in 12 months. The three products below are ones I built and use every day.</p>
-      <a class="more" href="about/">About me <span aria-hidden="true">→</span></a>
-    </div>
-  </div>
-  <div class="wrap hero-shot-wrap">
-    <div class="hero-shot" aria-hidden="true">
-      <div class="tilt">
-        <figure class="win w-wb"><img src="assets/img/hero-wb.webp" alt="" width="1480" height="954"></figure>
-        <figure class="win w-lp"><img src="assets/img/hero-lp.webp" alt="" width="1400" height="972"></figure>
-        <figure class="ph w-ap"><img src="assets/img/hero-ap.webp" alt="" width="600" height="1200"></figure>
-      </div>
-    </div>
-  </div>
-</section>
+<style>
+@font-face{font-family:Cap;src:url(room/f/caprasimo.woff2) format("woff2");font-display:swap}@font-face{font-family:Ins;src:url(room/f/instrument-sans-var.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{color-scheme:dark;--cream:#fff4e2;--ink:#1b2624;--red:#e5472c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;overflow:hidden;background:#10201f}
+body{margin:0;color:var(--cream);font:17px/1.5 Ins,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#c{touch-action:none;cursor:grab}#b{visibility:hidden;touch-action:none;cursor:default;z-index:4}
+#blur{opacity:0;transition:opacity .5s;will-change:opacity;pointer-events:none;z-index:3}.bk #blur{opacity:1;pointer-events:auto}
+.win #shade{background:linear-gradient(0deg,rgba(8,14,14,.55),transparent 24%)}#shade{position:fixed;inset:0;pointer-events:none;background:linear-gradient(0deg,rgba(8,14,14,.38),transparent 24%),linear-gradient(180deg,rgba(8,14,14,.86),rgba(8,14,14,.62) 78px,transparent 190px)}
+button,a.b{font:600 16px/1.2 Ins,sans-serif;border:0;border-radius:8px;min-height:46px;padding:0 18px;cursor:pointer;background:var(--cream);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;text-decoration:none;white-space:nowrap}
+@media(hover:hover){button:hover,a.b:hover{background:#ffcf8c}}.red,a.red{background:var(--red);color:#fff7ea}.red:hover,a.red:hover{background:#c8321f}
+:focus-visible{outline:3px solid #ffb45e;outline-offset:2px}
+header{position:fixed;inset:0 0 auto;padding:18px max(3vw,18px);pointer-events:none;transition:opacity .3s;max-width:calc(100% - 420px)}.in header{opacity:0}
+h1{font:400 clamp(25px,2.6vw,38px)/1.1 Cap,serif;margin:0 0 6px}header p{margin:0;font-size:18px;line-height:1.4;text-shadow:0 1px 8px #000a;text-wrap:balance}
+#go{position:fixed;z-index:6;right:max(3vw,18px);top:18px;display:flex;gap:8px;transition:opacity .3s}.bk #go{opacity:0;visibility:hidden}
+#hint{position:fixed;right:max(3vw,18px);bottom:max(26px,env(safe-area-inset-bottom));font-size:15px;line-height:46px;pointer-events:none;text-shadow:0 1px 6px #000;transition:opacity .3s}.in #hint{opacity:0}
+#cities{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:6px;opacity:0;visibility:hidden;transition:opacity .3s;z-index:3}.win #cities{opacity:1;visibility:visible}
+#cities button{background:rgba(12,20,19,.8);color:var(--cream)}#cities button:hover{background:rgba(48,62,58,.95)}#cities [aria-pressed=true]{background:var(--cream)!important;color:var(--ink)}
+#tag{position:fixed;left:0;top:0;pointer-events:none;background:var(--cream);color:var(--ink);font-weight:600;font-size:15px;padding:6px 11px;border-radius:6px;opacity:0;transition:opacity .15s;white-space:nowrap}
+#panel{position:fixed;left:max(3vw,18px);bottom:max(4vh,24px);width:min(440px,calc(100vw - 36px));max-height:calc(100vh - 100px);overflow:auto;background:var(--cream);color:var(--ink);border-radius:10px;padding:24px 26px;opacity:0;transform:translateY(16px);visibility:hidden;transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1),visibility .35s;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+#panel.on{opacity:1;transform:none;visibility:visible}#panel.wide{width:min(520px,calc(100vw - 36px))}
+#panel h2{font:400 27px/1.15 Cap,serif;margin:0 40px 6px 0;text-wrap:balance}#panel p{margin:0;text-wrap:pretty}#panel>div>img{display:block;width:100%;max-height:210px;object-fit:cover;object-position:top;border-radius:6px;margin:0 0 16px;background:#e8dcc6}
+#panel a.b{margin-top:16px;background:var(--ink);color:var(--cream)}#panel a.b:hover{background:#b8482a}
+.win #panel{bottom:92px;width:min(390px,calc(100vw - 36px))}#panel .cr{font-size:13.5px;line-height:1.4;margin-top:14px;color:#6a4f33}.cr a{color:inherit}
+#x{position:absolute;right:10px;top:10px;width:44px;min-height:44px;padding:0;border-radius:50%;color:inherit;font:400 27px/1 Ins}#x:hover{background:#ecdcc0}
+#panel a.li{display:flex;gap:14px;color:inherit;text-decoration:none;margin-top:14px;font:400 20px Cap,serif}#panel a.li:hover b{color:#b8482a}.li b{font-weight:400;display:block;line-height:1.15}.li small{display:block;font:400 15px/1.35 Ins,sans-serif;margin-top:3px}.li svg{width:20px;height:20px;flex:none;margin-left:auto;align-self:center;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.li img{width:92px;height:62px;flex:none;object-fit:cover;object-position:top;border-radius:6px}
+#career{position:fixed;z-index:2;left:max(3vw,26px);bottom:max(4.5vh,30px);width:min(350px,40vw);background:var(--cream);color:var(--ink);border-radius:8px;padding:22px 24px;opacity:0;visibility:hidden;transition:opacity .3s}.car #career{opacity:1;visibility:visible;transition-delay:.25s}.bk #career{opacity:0!important;visibility:hidden!important}
+#career h2{font:400 27px/1.12 Cap,serif;margin:0 0 8px}#career p{margin:0 0 10px;font-size:16.5px;line-height:1.42}#career p.w{color:#7a4a25;font-weight:600;font-size:15px}#career ul{list-style:none;margin:0;padding:0}#career li{padding:9px 0;border-top:1px solid #dcc9a2;font-size:16px;line-height:1.35}#career .b{margin-top:6px;background:var(--ink);color:var(--cream)}
+#shelf{position:fixed;left:0;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#cx{position:fixed;z-index:3;right:max(3vw,24px);top:22px;opacity:0;visibility:hidden;transition:opacity .3s}.car:not(.bk) #cx{opacity:1;visibility:visible}.car #go{opacity:0;visibility:hidden}
+#who{position:fixed;z-index:5;left:max(3vw,18px);top:16px;pointer-events:none;opacity:0;transition:opacity .4s}.bk:not(.p0) #who{opacity:1}#who b{display:block;font:400 clamp(21px,2.1vw,29px)/1.15 Cap,serif}#who span{font-size:16px}
+#bar{position:fixed;z-index:5;left:0;right:0;bottom:18px;padding:0 max(3vw,18px);display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;opacity:0;visibility:hidden;transition:opacity .4s}.bk #bar{opacity:1;visibility:visible}#bar>div{display:flex;gap:8px}#bar>:last-child{justify-content:end}
+.q{background:rgba(255,244,226,.14);color:var(--cream)}.q:hover{background:rgba(255,244,226,.28)}
+.ar{width:58px;padding:0}.ar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ar:disabled{opacity:.28;pointer-events:none}#pg{font-size:16px;min-width:64px;text-align:center;line-height:46px}
+#nb{display:flex;gap:5px;justify-content:end;align-items:end}#nb button{min-height:42px;padding:0 13px;border-radius:3px;background:var(--c);color:var(--i);font:400 15.5px Cap,serif;border-top:3px solid var(--i);border-bottom:3px solid var(--i);filter:brightness(.72);transition:transform .2s,filter .2s;box-shadow:0 0 0 2px var(--c)}#nb button:hover,#nb button:focus-visible{filter:none}#nb button:hover{transform:translateY(-5px)}#nb [aria-current]{filter:none;transform:translateY(-9px)!important;cursor:default}
+#mail{position:fixed;z-index:5;right:max(3vw,18px);top:18px;opacity:0;visibility:hidden;transition:opacity .4s}.bk #mail{opacity:1;visibility:visible}
+#txt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#list{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#list:focus-within{position:fixed;right:18px;top:18px;width:auto;height:auto;clip-path:none;display:grid;background:var(--cream);border-radius:8px;padding:6px;z-index:7}
+#load{position:fixed;inset:0;background:#10201f;display:grid;place-content:center;justify-items:center;gap:20px;font:400 clamp(28px,3vw,42px) Cap,serif;transition:opacity .6s;z-index:9}#load i{display:block;width:min(300px,60vw);height:6px;border-radius:3px;background:rgba(255,244,226,.16);overflow:hidden}#load u{display:block;height:100%;width:100%;background:#e8a14a;border-radius:3px;transform-origin:0 0;transform:scaleX(.04);transition:transform .25s}
+.wide #hint{display:none}
+#tag b{display:block;color:#c23a20;font-weight:600}.pet #spots{opacity:0;visibility:hidden}.pet #hint{opacity:0}
+.heart{position:fixed;z-index:3;width:26px;margin:-13px;pointer-events:none;animation:heart 1.6s ease-out both}.heart svg{display:block;fill:#e5472c;filter:drop-shadow(0 2px 5px rgba(0,0,0,.4))}@keyframes heart{0%{opacity:0;transform:scale(.4)}20%{opacity:1;transform:translate(calc(var(--d)*.2),-14px) scale(1)}100%{opacity:0;transform:translate(var(--d),-92px) scale(.85)}}
+#spots{position:fixed;inset:0;pointer-events:none;transition:opacity .3s}.in #spots{opacity:0;visibility:hidden}#spots i{position:absolute;left:-11px;top:-11px;width:22px;height:22px;border-radius:50%;border:2.5px solid #fff4e2;background:rgba(16,32,31,.35);box-shadow:0 1px 8px rgba(0,0,0,.55);transition:scale .2s,background .2s,opacity .3s}#spots i:after{content:"";position:absolute;inset:-2.5px;border-radius:50%;border:2px solid #fff4e2;animation:ring 2.8s ease-out infinite}#spots i:nth-child(2):after{animation-delay:.35s}#spots i:nth-child(3):after{animation-delay:.7s}#spots i:nth-child(4):after{animation-delay:1.05s}#spots i:nth-child(5):after{animation-delay:1.4s}#spots i.on{scale:1.35;background:#e5472c}#spots i.seen:not(.on){opacity:.6}#spots i.seen:after{display:none}@keyframes ring{0%{transform:scale(1);opacity:.85}55%,100%{transform:scale(2.3);opacity:0}}
+#ob{position:fixed;z-index:3;transform:translate(-50%,-100%) scale(.9);opacity:0;visibility:hidden;transition:opacity .2s .12s,transform .25s .12s;box-shadow:0 8px 22px rgba(0,0,0,.45)}#ob.on{opacity:1;visibility:visible;transform:translate(-50%,-100%)}
+@media(max-width:700px){header{max-width:none;padding:18px 18px}h1{font-size:30px}header p{font-size:17px}header br{display:none}
+ #go{top:auto;left:18px;right:18px;bottom:max(18px,env(safe-area-inset-bottom))}#go button{flex:1;min-height:52px}.in #go{opacity:0;visibility:hidden}#hint{left:0;right:0;bottom:84px;text-align:center;line-height:30px}#hint.done{opacity:0}
+ #cities button{padding:0 13px}.win #panel{bottom:86px}#panel{left:12px;width:calc(100vw - 24px)!important;bottom:14px;padding:18px 20px 20px}#panel>div>img{max-height:170px}
+ #cx{right:18px;top:14px}#career{left:12px;right:12px;width:auto;bottom:14px;max-height:52vh;overflow:auto;padding:18px 20px}#career h2{font-size:25px}#career p{font-size:16px}#career li{padding:8px 0;font-size:15.5px}.hv #career h2+p+p{display:none}#career .b,#career button{width:100%;margin-top:8px}}
+@media(max-aspect-ratio:4/5){#who{display:none}#mail{top:14px;right:14px}#bar{grid-template-columns:1fr;gap:12px;bottom:max(14px,env(safe-area-inset-bottom));padding:0 14px}#bar>:first-child{position:fixed;left:14px;top:14px}#bar>:nth-child(2){justify-content:center}#nb{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}#nb button{padding:0 2px;font-size:15px;min-height:44px}#nb [aria-current]{transform:translateY(-4px)!important}}
+@media(max-height:499px){#who,.bk #mail{display:none}#bar{bottom:8px}header p{font-size:15px}h1{font-size:25px}#career{max-height:calc(100vh - 28px);overflow:auto;bottom:14px;padding:14px 18px}#career h2{font-size:22px;margin-bottom:4px}.hv #career h2+p+p{display:none}#career button{margin-top:6px}#bar{grid-template-columns:auto 1fr auto}#bar>:nth-child(2){justify-content:center}#nb button{padding:0 9px;font-size:14px}#cities{left:auto;right:18px;transform:none;bottom:14px}#panel{padding:14px 18px}#panel h2{font-size:21px}#panel p{font-size:15px;line-height:1.4}#panel a.li{margin-top:9px;font-size:17px}.li img{width:70px;height:46px}#career li{padding:5px 0;font-size:14.5px}#career p{font-size:14.5px;margin-bottom:6px}#panel{max-height:calc(100vh - 28px);bottom:14px}#panel>div>img{display:none}.win #panel{bottom:14px;width:320px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+#plain{max-width:680px;margin:0 auto;padding:48px 22px 80px;font-size:18px}#plain a{color:#ffcf8c}#plain h2{font:400 28px Cap,serif;margin:36px 0 8px}#plain h3{margin:22px 0 2px;font-size:19px}#plain p,#plain ul{margin:0 0 10px}.gl #plain{display:none}
+html:not(.gl),html:not(.gl) body{overflow:auto;height:auto}html:not(.gl) body>:not(#plain){display:none}
+</style></head><body>
+<main id="plain"><h1>Alexandre Criseo</h1><p>I lead product teams, and I still build. First PM then Director at Fintecture, most recently CPO at Ekie.</p><p><a href="https://www.linkedin.com/in/alexandre-criseo/">Message me on LinkedIn</a></p><h2>My career</h2><h3>Chief Product Officer, Ekie</h3><p>January to September 2026. I ran product at Ekie, where works councils pay for employees’ access to a lawyer.</p><ul><li>Lawyers’ document review time cut by 50%</li><li>Member mobile app launched</li><li>Time from idea to developers cut by 30%</li></ul><h3>Product Director, Fintecture</h3><p>November 2023 to October 2025. I led a department of 3 product managers and 3 designers, and later Support and Operations as well.</p><ul><li>250,000 payments a month in September 2025</li><li>Support response time cut by 50%</li><li>New product managers independent in 3 months</li></ul><h3>Lead Product Manager, Fintecture</h3><p>October 2022 to November 2023. I led Smart Transfer: the customer pays by bank transfer, and the shop automatically knows which order is paid.</p><ul><li>€100M a month, one year after I took over</li><li>Instant transfers at Alcopa Auction: 5% to 70%</li><li>Every product team moved to four-week cycles</li></ul><h3>First Product Manager, Fintecture</h3><p>August 2020 to October 2022. Fintecture lets businesses get paid by bank transfer. I was its first product manager.</p><ul><li>Merchant accounts carrying over 50% of our volume</li><li>In-store payments across 38 Bricoman stores</li><li>3 product managers and 2 designers recruited</li></ul><h2>Three products I made and use every day</h2><ul><li><a href="lookpilot/">Look Pilot</a>, my outfit planner</li><li><a href="workbench/">Job Search Workbench</a>, my job finder</li><li><a href="aplomb/">Aplomb</a>, my training planner</li></ul></main>
+<script>/* 3D hides the plain page; without it, the plain page stays */
+try{const c=document.createElement('canvas');if(c.getContext('webgl2'))document.documentElement.classList.add('gl')}catch{}
+addEventListener('error',()=>{if(!window.__ready)document.documentElement.classList.remove('gl')});addEventListener('unhandledrejection',()=>{if(!window.__ready)document.documentElement.classList.remove('gl')})</script>
+<canvas id="c" aria-label="A room with a large window and a bookcase"></canvas><div id="shade"></div>
+<header><h1>Alexandre Criseo</h1><p>I lead product teams, and I still build. <br>First PM then Director at Fintecture, most recently CPO at Ekie.</p></header>
+<div id="go"><button data-k="books" class="red">My career</button><button data-k="products">My products</button></div>
+<div id="hint">Drag to look around</div><div id="tag"></div>
+<nav id="cities" aria-label="Window view"></nav><nav id="list" aria-label="Objects in the room"></nav>
+<section id="panel" aria-live="polite"><button id="x" aria-label="Close">×</button><div id="body"></div></section>
+<section id="career" aria-live="polite"></section><div id="shelf"></div><button id="cx" class="q" >Back to the room</button>
+<canvas id="blur"></canvas><canvas id="b" aria-hidden="true"></canvas>
+<div id="who"></div><a id="mail" class="b red" href="https://www.linkedin.com/in/alexandre-criseo/" target="_blank" rel="noopener" aria-label="Message me on LinkedIn">Message me</a><section id="txt" aria-live="polite"></section>
+<div id="bar"><div><button id="home" class="q">Back to the bookshelf</button></div><div><button id="pv" class="ar" aria-label="Previous page"><svg viewBox="0 0 24 24"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></button><span id="pg"></span><button id="nx" class="ar" aria-label="Next page"><svg viewBox="0 0 24 24"><path d="M4 12h16M13 5l7 7-7 7"/></svg></button></div><nav id="nb" aria-label="The four books"></nav></div>
+<div id="spots" aria-hidden="true"></div><button id="ob" class="red" tabindex="-1">Click to open the book</button><div id="load">Alexandre Criseo<i role="progressbar" aria-label="Loading"><u></u></i></div>
+<script type="module">
+import * as T from 'three';
+if(!document.documentElement.classList.contains('gl'))throw 0;
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {library,jobs,spine,label as plate,CONTENTS,LAST,FIRST,TH,H as BH,PHONE,ONE} from './room/js/books.js';
+import * as draw from './room/js/views.js';
+import {skin} from './room/js/cat.js';
+import {skin as cloth} from './room/js/coats.js';
+await Promise.all([document.fonts.load('400 40px Cap'),document.fonts.load('600 20px Ins')]).catch(()=>{});
+const $=s=>document.querySelector(s),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const V=(x,y,z)=>new T.Vector3(x,y,z),rnd=(s=>()=>{s=(s*16807)%2147483647;return s/2147483647})(41);
+const R=new T.WebGLRenderer({canvas:$('#c'),antialias:true,powerPreference:'high-performance'});R.shadowMap.autoUpdate=false;
+R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.12;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;
+const S=new T.Scene(),cam=new T.PerspectiveCamera(38,1,.05,60);S.background=new T.Color('#10201f');
+/* matt things are Lambert, shiny ones Phong: about half the cost of physical materials on a laptop */
+const M=(c,{roughness=.75,metalness=0,...o}={})=>roughness<.46||metalness?new T.MeshPhongMaterial({color:c,shininess:metalness?60:45,specular:metalness?c:'#3a342c',...o}):new T.MeshLambertMaterial({color:c,...o});
+const add=(g,m,x,y,z,p=S,sh=1)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=!!sh;o.receiveShadow=true;p.add(o);return o};
+const box=(w,h,d,r=.012)=>new RoundedBoxGeometry(w,h,d,2,Math.min(r,w/2.1,h/2.1,d/2.1)),cyl=(a,b,h,n=24)=>new T.CylinderGeometry(a,b,h,n);
+const canvas=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
 
-<section class="principles wrap" aria-label="How I build">
-  <article class="fig reveal">
-    <svg viewBox="0 0 320 180" class="art art-converge" aria-hidden="true">
-      <g class="ln"><path d="M24 24 L220 90"/><path d="M24 50 L220 90"/><path d="M24 76 L220 90"/><path d="M24 104 L220 90"/><path d="M24 130 L220 90"/><path d="M24 156 L220 90"/></g>
-      <g class="dots"><circle cx="24" cy="24" r="3"/><circle cx="24" cy="50" r="3"/><circle cx="24" cy="76" r="3"/><circle cx="24" cy="104" r="3"/><circle cx="24" cy="130" r="3"/><circle cx="24" cy="156" r="3"/></g>
-      <path class="out" d="M220 90 L262 90"/>
-      <rect class="box" x="262" y="72" width="36" height="36" rx="6"/>
-      <circle class="node" cx="220" cy="90" r="5"/>
-    </svg>
-    <h3>One question per product</h3>
-    <p>What to wear tomorrow. Which roles deserve an application. What today's session is. Each product answers one of them.</p>
-  </article>
-  <article class="fig reveal">
-    <svg viewBox="0 0 320 180" class="art art-layers" aria-hidden="true">
-      <path class="plate p3" d="M160 104 L270 140 L160 176 L50 140 Z"/>
-      <path class="plate p2" d="M160 70 L270 106 L160 142 L50 106 Z"/>
-      <path class="plate p1" d="M160 36 L270 72 L160 108 L50 72 Z"/>
-      <g class="grid"><path d="M105 54 L215 90"/><path d="M78 63 L188 99"/><path d="M132 45 L242 81"/><path d="M215 54 L105 90"/><path d="M188 45 L78 81"/><path d="M242 63 L132 99"/></g>
-      <circle class="spark" cx="160" cy="72" r="4"/>
-    </svg>
-    <h3>Rules first, models where they help</h3>
-    <p>Plain rules plan, filter and rank, so every answer can be explained. AI models do what rules cannot: read photos, render outfits, score long descriptions.</p>
-  </article>
-  <article class="fig reveal">
-    <svg viewBox="0 0 320 180" class="art art-loop" aria-hidden="true">
-      <ellipse class="ring" cx="160" cy="94" rx="118" ry="52"/>
-      <ellipse class="ring r2" cx="160" cy="94" rx="78" ry="34"/>
-      <g class="ticks"><circle cx="42" cy="94" r="3"/><circle cx="72" cy="56" r="3"/><circle cx="132" cy="43" r="3"/><circle cx="200" cy="44" r="3"/><circle cx="256" cy="64" r="3"/><circle cx="268" cy="118" r="3"/><circle cx="160" cy="146" r="3"/></g>
-      <circle class="runner" r="5"><animateMotion dur="7s" repeatCount="indefinite" path="M42 94 A118 52 0 1 1 278 94 A118 52 0 1 1 42 94"/></circle>
-    </svg>
-    <h3>Judged on daily use</h3>
-    <p>I use all three every day. An answer succeeds when I take it as it is.</p>
-  </article>
-</section>
+/* ---------- Four views, painted once ---------- */
+const sky=(x,w,h,st)=>{const g=x.createLinearGradient(0,0,0,h);st.forEach(([o,c])=>g.addColorStop(o,c));x.fillStyle=g;x.fillRect(0,0,w,h)};
+const sun=(x,X,Y,r,c)=>{const g=x.createRadialGradient(X,Y,0,X,Y,r*7);g.addColorStop(0,c);g.addColorStop(.12,c);g.addColorStop(.15,c.replace(',1)',',.42)'));g.addColorStop(1,c.replace(',1)',',0)'));x.fillStyle=g;x.fillRect(X-r*7,Y-r*7,r*14,r*14)};
+const ridge=(x,w,h,y,a,f,c,sd)=>{x.fillStyle=c;x.beginPath();x.moveTo(0,h);for(let i=0;i<=w;i+=4)x.lineTo(i,y-a*(Math.sin(i*f+sd)*.5+Math.sin(i*f*2.3+sd*2)*.27+Math.sin(i*f*5.1+sd)*.13));x.lineTo(w,h);x.fill()};
+const house=(x,X,Y,w,h,c,rf,wd,lit)=>{x.fillStyle=c;x.fillRect(X,Y-h,w,h);x.fillStyle='rgba(0,0,0,.13)';x.fillRect(X+w*.72,Y-h,w*.28,h);x.fillStyle=rf;x.beginPath();x.moveTo(X-3,Y-h);x.lineTo(X+w/2,Y-h-w*.27);x.lineTo(X+w+3,Y-h);x.fill();for(let i=0;i<2;i++)for(let j=0;j<h/27-1;j++){x.fillStyle=rnd()<lit?'#ffd27a':wd;x.fillRect(X+w*(.2+i*.4),Y-h+10+j*27,w*.16,14)}};
+const views={
+ Sète:{f:'sete',sun:'#ffc48a',amb:'#e8b58e',k:1.5,t:'Where I grew up',p:'I spent fifteen years in this fishing port on the Mediterranean. Every summer, crowds fill the quays for water jousting: two boats row at each other, and the last jouster standing wins.'},
+ Paris:{f:'paris',sun:'#6f8fce',amb:'#6b7fae',k:.75,t:'Where I studied and worked',p:'“You were good at school. Now we’ll see if you’re good at maths.” That was our welcome at Lycée Henri-IV, where I spent two years preparing for engineering schools. I then studied at CentraleSupélec, and later joined Fintecture and Ekie.'},
+ London:{f:'london',sun:'#ffe2b0',amb:'#c4d6dc',k:1.05,t:'A year at Imperial College',p:'I came in 2018 for a master’s in Applied Mathematics. After years of science, I left knowing I wanted to join a startup.'},
+ Granada:{f:'granada',y:-.25,sun:'#ff9e64',amb:'#d99a80',k:1.45,t:'A year facing the Alhambra',p:'In October 2024 I moved to Granada and led Fintecture’s product team remotely. Some of our engineers worked in the same city. This is the Alhambra seen from the Albaicín, the old Moorish quarter.'}};
+const names=Object.keys(views);names.forEach(n=>{const v=views[n];v.sun=new T.Color(v.sun);v.amb=new T.Color(v.amb)});
+const loadView=n=>views[n].go??=(async()=>{const v=views[n];const k=PHONE?1:1.5;v.tex=canvas(1024*k,1280*k,x=>{x.scale(k,k);draw[v.f](x,1024,1280)})})();
+await loadView('Sète');
 
-<main>
-  <section class="product" id="lookpilot" data-tour="lookpilot">
-    <div class="wrap">
-      <div class="sec-head reveal">
-        <h2>Tomorrow's outfit,<br>ready the evening before.</h2>
-        <div>
-          <p>Look Pilot plans what to wear from the clothes I own, the forecast and my week, then shows the outfit on me.</p>
-          <a class="more" href="lookpilot/">Try it yourself <span aria-hidden="true">→</span></a>
-        </div>
-      </div>
-      <div class="panel reveal">
-        <div class="device narrow night" data-src="lookpilot/app/" data-w="1120" data-h="860">
-          <div class="screen">
-            <iframe title="Look Pilot" tabindex="-1" loading="lazy"></iframe>
-            <div class="cursor" aria-hidden="true"></div>
-          </div>
-        </div>
-        <div class="tabs" role="group" aria-label="Look Pilot walkthrough">
-          <button type="button">Forecast</button>
-          <button type="button">Proposed outfit</button>
-          <button type="button">Swap one piece</button>
-          <button type="button">Rendered on me</button>
-        </div>
-      </div>
-      <div class="cards band">
-        <article class="card">
-          <div class="viz viz-rows">
-            <div><span>Forecast</span><b>11°, light rain</b></div>
-            <div><span>Dress code</span><b>Office</b></div>
-            <div><span>Laundry</span><b>3 pieces in the wash</b></div>
-            <div><span>Worn this week</span><b>4 pieces</b></div>
-            <div><span>Palette</span><b><i style="--k:#2b3550"></i><i style="--k:#6b6a3e"></i><i style="--k:#cdb995"></i></b></div>
-          </div>
-          <h3>Five constraints, every evening.</h3>
-          <p>Weather, dress code, what is clean, what I wore this week and colours that go together. Success means I wear the outfit as proposed.</p>
-        </article>
-        <article class="card">
-          <div class="viz viz-question">
-            <p class="q">What should I wear tomorrow?</p>
-            <ol class="order"><li>Trousers</li><li>Weather</li><li>Formality</li><li>Colour</li><li>Material</li><li>Layers</li><li>Repetition</li></ol>
-          </div>
-          <h3>Filter first, then style.</h3>
-          <p>Laundry and recent wears remove pieces first. Style rules then weigh weather, formality, colour, material, layers and repetition.</p>
-        </article>
-        <article class="card">
-          <div class="viz viz-swap">
-            <figure><img src="lookpilot/app/demo-on-me/01-02-16-19.webp" alt="" loading="lazy"><figcaption>Nano Banana 2</figcaption></figure>
-            <span class="arrow" aria-hidden="true">→</span>
-            <figure><img src="lookpilot/app/demo-on-me/01-02-14-19.webp" alt="" loading="lazy"><figcaption>Ideogram 4.5 Precise Edit</figcaption></figure>
-          </div>
-          <h3>Show it worn, change one piece.</h3>
-          <p>A list of garments is hard to judge. The outfit is rendered on a photo of me, and a swap edits only that garment, so the two looks compare fairly.</p>
-        </article>
-      </div>
-      <div class="index-row reveal">
-        <span>Built with</span>
-        <ul><li>Next.js</li><li>React</li><li>Nano Banana 2</li><li>Ideogram 4.5 Precise Edit</li></ul>
-      </div>
-    </div>
-  </section>
+/* ---------- Room ---------- */
+const wallM=M('#1f4a46',{roughness:.93}),trim=M('#1a3f3c',{roughness:.7}),wood=M('#8b5a36',{roughness:.55}),dark=M('#4a2f20',{roughness:.6}),brass=M('#d9a24e',{metalness:.85,roughness:.3}),cream=M('#f0e3cb'),blk=M('#1d2022',{roughness:.45});
+const floorT=canvas(1024,1024,(x,w)=>{x.fillStyle='#5c3821';x.fillRect(0,0,w,w);const a=64,b=256;for(let i=-6;i<22;i++)for(let j=-6;j<22;j++){const X=i*a+j*a,Y=j*a-i*a+400;for(const v of[0,1]){x.save();x.translate(X*1,Y*1+v*0);x.fillStyle=`hsl(${22+rnd()*6},${40+rnd()*8}%,${27+rnd()*9}%)`;if(v)x.fillRect(0,0,a-2,b-2);else x.fillRect(a,0,b-2,a-2);x.restore()}}});floorT.wrapS=floorT.wrapT=T.RepeatWrapping;floorT.repeat.set(4,4);floorT.rotation=Math.PI/4;
+const fl=add(new T.PlaneGeometry(9,7),new T.MeshPhongMaterial({map:floorT,shininess:26,specular:'#4a3a2a'}),0,0,.8,S,0);fl.rotation.x=-Math.PI/2;
+const WX=-.95,WW=1.9,WH=2.42,WB=.16,ZB=-2; /* window opening */
+const wl=(w,h,x,y)=>add(new T.BoxGeometry(w,h,.24),wallM,x,y,ZB-.12);
+wl(4.5-WW/2+WX,3.3,(-4.5+WX-WW/2)/2,1.65);wl(4.44-WX-WW/2,3.3,(4.56+WX+WW/2)/2,1.65);wl(WW+.2,3.3-WH-WB,WX,(3.3+WH+WB)/2);wl(WW+.2,WB,WX,WB/2);
+for(const s of[-1,1]){const w=add(new T.BoxGeometry(.2,3.3,7),wallM,s*4,1.65,1,S);w.castShadow=false}
+add(new T.PlaneGeometry(9,7),M('#e9dcc4',{roughness:1}),0,3.3,1,S,0).rotation.x=Math.PI/2;
+for(const[y,h,d]of[[3.2,.2,.14],[3.06,.07,.08],[.09,.18,.05]])add(box(9,h,d),y>1?M('#e9dcc4'):trim,y>1?0:2.25+WX/2+WW/4-.02,y,ZB+d/2);add(box(4.5+WX-WW/2-.0,.18,.05),trim,(-4.5+WX-WW/2)/2,.09,ZB+.025);
+const mould=(x,y,w,h)=>{for(const s of[-1,1]){add(box(w,.035,.03),trim,x,y+s*h/2,ZB+.015);add(box(.035,h,.03),trim,x+s*w/2,y,ZB+.015)}};mould(-3.05,1.75,1.2,2.3);mould(1.12,2.2,1.6,1.4);mould(3.05,1.75,1.6,2.3);
+/* window: frames, open leaves, balcony */
+const pic=new T.MeshBasicMaterial({map:views.Sète.tex,toneMapped:false}),pic2=new T.MeshBasicMaterial({map:views.Sète.tex,toneMapped:false,transparent:true,opacity:0});
+const far=add(new T.PlaneGeometry(4.6,5.75),pic,WX,1.62,ZB-1.9,S,0),far2=add(new T.PlaneGeometry(4.6,5.75),pic2,WX,1.62,ZB-1.88,S,0);far.receiveShadow=far2.receiveShadow=false;
+const white=M('#f2ead9',{roughness:.5}),cy=WB+WH/2;
+for(const s of[-1,1]){add(box(.09,WH+.12,.16),white,WX+s*(WW/2+.02),cy,ZB+.02);const lf=new T.Group();lf.position.set(WX+s*(WW/2-.03),cy,ZB+.06);lf.rotation.y=s*1.55;S.add(lf);const lw=WW/2-.06,c=-s*lw/2;for(const q of[0,-s*lw])add(box(.06,WH-.06,.05),white,q,0,0,lf);for(const y of[-WH/2+.07,-WH/2+.62,.28,WH/2-.07])add(box(lw,.06,.045),white,c,y,0,lf);const gl=add(new T.PlaneGeometry(lw,WH-.1),new T.MeshBasicMaterial({color:'#cfe4e6',transparent:true,opacity:.07}),c,0,0,lf,0);gl.material.side=T.DoubleSide}
+add(box(WW+.3,.12,.18),white,WX,WB+WH+.06,ZB+.03);add(box(WW,.05,.34),white,WX,WB,ZB-.05);
+{const st=(WW-.04)/17,n=8;for(let i=-n;i<=17+n;i++){const x=WX-WW/2+.02+i*st;add(cyl(.009,.009,.86,6),blk,x,WB+.46,ZB-.3);if(i<17+n&&i%2==0)add(new T.TorusGeometry(.045,.008,6,18),blk,x+st/2,WB+.62,ZB-.3)}for(const y of[.1,.78,.9])add(box(WW+2*n*st,.025,.03),blk,WX,WB+y,ZB-.3)}
+/* curtains */
+for(const s of[-1,1]){const g=new T.PlaneGeometry(.52,2.78,40,8),a=g.attributes.position;for(let i=0;i<a.count;i++)a.setZ(i,.055*Math.sin(a.getX(i)*62)+.02*Math.sin(a.getY(i)*3));g.computeVertexNormals();add(g,M('#b8482a',{side:T.DoubleSide,roughness:.95}),WX+s*(WW/2+.3),1.46,ZB+.2)}
+add(cyl(.016,.016,WW+1.4,10),brass,WX,2.87,ZB+.2).rotation.z=Math.PI/2;
+/* rug */
+const rug=add(new T.CircleGeometry(1.42,64),new T.MeshLambertMaterial({map:canvas(512,512,(x)=>{const c=['#c95a34','#f0d8a8','#2c6660','#f0d8a8','#c95a34','#e8a14a'];c.forEach((k,i)=>{x.fillStyle=k;x.beginPath();x.arc(256,256,256-[0,16,44,118,130,196][i],0,7);x.fill()});for(let i=0;i<24;i++){x.save();x.translate(256,256);x.rotate(i*Math.PI/12);x.fillStyle='#f0d8a8';x.beginPath();x.moveTo(-15,-150);x.lineTo(0,-200);x.lineTo(15,-150);x.fill();x.restore()}})}),-.75,.012,.35,S,0);rug.rotation.x=-Math.PI/2;
 
-  <section class="product" id="workbench" data-tour="workbench">
-    <div class="wrap">
-      <div class="sec-head reveal">
-        <h2>Thousands of career pages,<br>read every morning.</h2>
-        <div>
-          <p>The workbench reads company career pages, drops what does not fit and scores the rest, so only the roles worth an application reach me.</p>
-          <a class="more" href="workbench/">Try it yourself <span aria-hidden="true">→</span></a>
-        </div>
-      </div>
-      <div class="panel reveal">
-        <div class="device" data-src="workbench/app/" data-w="1240" data-h="760">
-          <div class="screen">
-            <iframe title="Job Search Workbench" tabindex="-1" loading="lazy"></iframe>
-            <div class="cursor" aria-hidden="true"></div>
-          </div>
-        </div>
-        <div class="tabs" role="group" aria-label="Workbench walkthrough">
-          <button type="button">Pipeline</button>
-          <button type="button">Search</button>
-          <button type="button">Two scores</button>
-          <button type="button">Track</button>
-        </div>
-      </div>
-      <div class="cards">
-        <article class="card">
-          <div class="viz viz-search">
-            <div class="field"><span class="glass" aria-hidden="true"></span>Head of Product</div>
-            <ul><li>Product Owner</li><li>Product Designer</li><li class="hit">Head of Product</li><li>Product Marketing Manager</li></ul>
-          </div>
-          <h3>The right roles are scattered.</h3>
-          <p>Senior product roles sit on thousands of company career pages. A keyword alert cannot tell a Head of Product from a Product Owner.</p>
-        </article>
-        <article class="card">
-          <div class="viz viz-grid">
-            <span>Greenhouse</span><span>Lever</span><span>Ashby</span><span>SmartRecruiters</span>
-            <span>Workable</span><span>Teamtailor</span><span>Recruitee</span><span>Personio</span>
-            <span>BambooHR</span><span>Welcome to the Jungle</span><span>Workday</span><span>Station F</span>
-            <span>Getro</span><span>Revolut People</span><span>Remote</span><span>Workable Search</span>
-          </div>
-          <h3>Read every day, score only what passes.</h3>
-          <p>Sixteen connectors read public job boards every day. Rules drop roles that miss location, level or role type before any AI call.</p>
-        </article>
-        <article class="card">
-          <div class="viz viz-bars">
-            <div class="legend"><span><i class="r"></i>Rules</span><span><i class="a"></i>AI</span></div>
-            <div><span>Scope</span><p><i class="r" style="--v:.9"></i><i class="a" style="--v:.86"></i></p></div>
-            <div><span>Evidence</span><p><i class="r" style="--v:.62"></i><i class="a" style="--v:.84"></i></p></div>
-            <div><span>Practical</span><p><i class="r" style="--v:.88"></i><i class="a" style="--v:.8"></i></p></div>
-            <div><span>Company</span><p><i class="r" style="--v:.7"></i><i class="a" style="--v:.76"></i></p></div>
-            <div><span>Appeal</span><p><i class="r" style="--v:.8"></i><i class="a" style="--v:.92"></i></p></div>
-          </div>
-          <h3>Two scores, side by side.</h3>
-          <p>Every role gets an instant rule score. Roles that pass get an AI score with its reasons, read from the full description.</p>
-        </article>
-        <article class="card">
-          <div class="viz viz-funnel">
-            <div style="--w:1"><span>Every public role</span></div>
-            <div style="--w:.68"><span>Fits location, level and role type</span></div>
-            <div style="--w:.42"><span>Scored on five dimensions</span></div>
-            <div style="--w:.2"><span>Shortlist</span></div>
-          </div>
-          <h3>A shortlist worth the morning.</h3>
-          <p>The model only scores roles that pass the rules and were posted in the last seven days. A republished role goes back in the queue.</p>
-        </article>
-      </div>
-      <div class="index-row reveal">
-        <span>Built with</span>
-        <ul><li>Node.js</li><li>TypeScript</li><li>SQLite</li><li>Express</li><li>React</li><li>Claude Sonnet</li></ul>
-      </div>
-    </div>
-  </section>
+/* ---------- Objects ---------- */
+/* the small rings that show what can be opened */
+let fabricReady;const fabric=new Promise(q=>fabricReady=q);const SPOT={window:[-.95,1.22,-1.95],books:[2.735,1.5,-1.6],coats:[-2.94,1.2,-1.5],laptop:[.98,.95,-1.6],gym:[1.56,.2,-.3],cat:[-1.74,.36,.06]};const LX=-2.2,LZ=-1.2;let items_cat,cat={};const items={},item=(k,x,y,z,ry=0)=>{const g=new T.Group();g.position.set(x,y,z);g.rotation.y=ry;S.add(g);items[k]=g;g.userData.k=k;return g};
+{/* desk, laptop, lamp */
+ const d=new T.Group();d.position.set(1.12,0,-1.6);S.add(d);add(box(1.62,.045,.7),wood,0,.75,0,d);for(const a of[-1,1])for(const b of[-1,1])add(cyl(.022,.016,.74,10),dark,a*.74,.37,b*.28,d);add(box(.62,.12,.56),wood,.45,.67,0,d);add(new T.SphereGeometry(.014,10,8),brass,.45,.67,.29,d);
+ const l=item('laptop',.98,.775,-1.55,.12);add(box(.5,.016,.33),M('#c8ccce',{metalness:.7,roughness:.35}),0,.008,0,l);add(box(.43,.004,.15),blk,0,.018,-.04,l,0);const sc=new T.Group();sc.position.set(0,.016,-.165);sc.rotation.x=-.2;l.add(sc);add(box(.5,.33,.012),M('#c8ccce',{metalness:.7,roughness:.35}),0,.165,0,sc);l.scr=add(new T.PlaneGeometry(.47,.303),new T.MeshBasicMaterial({color:'#fff'}),0,.165,.0075,sc,0);
+ const lm=new T.Group();lm.position.set(1.72,.775,-1.68);S.add(lm);add(cyl(.09,.1,.02),brass,0,.01,0,lm);add(cyl(.011,.011,.4,10),brass,0,.21,0,lm);const sh=add(new T.CylinderGeometry(.1,.17,.2,32,1,true),new T.MeshLambertMaterial({color:'#ffcf8c',emissive:'#ff9d3c',emissiveIntensity:1.25,side:T.DoubleSide}),0,.48,0,lm);sh.castShadow=false;
+ const cup=add(cyl(.036,.03,.085),M('#c95a34'),.56,.82,-1.42);const ch=new T.Group();ch.position.set(1.0,0,-.78);ch.rotation.y=.35;S.add(ch);add(cyl(.22,.22,.04,28),wood,0,.46,0,ch);for(let i=0;i<4;i++){const a=i*1.571+.78;const q=add(cyl(.014,.012,.47,8),dark,Math.cos(a)*.17,.23,Math.sin(a)*.17,ch);q.rotation.set(Math.sin(a)*.14,0,-Math.cos(a)*-.14)}}
+{/* shelf */const s=item('books',2.75,0,-1.8);const w=1.42;for(const x of[-w/2,w/2])add(box(.035,2.5,.34),wood,x,1.25,0,s);add(new T.PlaneGeometry(w,2.5),M('#3a2517'),0,1.25,-.16,s,0);const pal=['#c95a34','#e8a14a','#2c6660','#f0e3cb','#31456b','#7c2d2a','#8fa58d','#d8c39a','#1f2c33'];
+ for(let r=0;r<6;r++){const y=.05+r*.485;add(box(w,.03,.34),wood,0,y,0,s);if(r>4)continue;const row=r==2?new T.Group():s;if(r==2){row.userData.dyn=1;s.add(row);s.row=row}let x=-w/2+.03;while(x<w/2-.09){const t=.022+rnd()*.034,h=.24+rnd()*.15;if(r==2&&x>-.2&&x<.24){x=.26;continue}if(rnd()<.06){x+=.12;continue}const b=add(box(t,h,.2+rnd()*.05,.004),M(pal[rnd()*9|0]),x+t/2,y+.015+h/2,.02,row);if(rnd()<.1)b.rotation.z=-.12;x+=t+.002}}
+ const cv0=M('#f1e6cf'),D=.316,tx=c=>{const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t},pl=(w,h,t,x,z,ry,g)=>{const p=add(new T.PlaneGeometry(w,h),new T.MeshLambertMaterial({map:t,emissive:'#fff',emissiveMap:t,emissiveIntensity:.3}),x,0,z,g,0);p.rotation.y=ry;p.receiveShadow=false;return p};
+ s.vol=jobs.map((j,i)=>{const g=new T.Group();g.userData.dyn=1;s.add(g);const c=M(j.c);for(const q of[-1,1])add(new T.BoxGeometry(.005,BH+.012,D),c,q*TH,0,0,g);add(new T.BoxGeometry(TH*2-.006,BH-.006,D-.012),cv0,0,0,.004,g);add(new T.BoxGeometry(TH*2+.005,BH+.012,.004),c,0,0,D/2-.002,g);
+  pl(TH*2+.006,BH+.012,spine(j),0,D/2+.004,0,g);return g});
+ /* who the books belong to: a label on the edge of the shelf */
+ for(const[co,when,x,w]of[['Fintecture','2020 to 2025',-.0755,.236],['Ekie','2026',.1335,.118]]){add(new T.BoxGeometry(w,.066,.004),brass,x,1.012,.174,s);pl(w-.002,.064,tx(plate(co,when,Math.round(w/.066*270))),x,.1765,0,s).position.y=1.012}
+ add(new T.SphereGeometry(.085,24,16),M('#31748c'),.5,2.03+.12,.02,s)}
+{/* coats */const c=item('coats',-3.02,0,-1.62);add(cyl(.02,.02,1.8,12),brass,0,.92,0,c);add(cyl(.2,.22,.03,28),brass,0,.015,0,c);add(cyl(.012,.012,1.02,10),brass,0,1.76,0,c).rotation.z=Math.PI/2;
+ const ct=new T.TextureLoader().load('room/img/cloth.webp',t=>{fabricReady();kick()},undefined,()=>fabricReady());ct.colorSpace=T.SRGBColorSpace;ct.anisotropy=8;const fab=M('#fff',{map:ct}),wood=M('#a8703f',{roughness:.4});
+ [[-.4,.66],[-.14,.56],[.13,.64],[.385,.52]].forEach(([x,ry],n)=>{const o=add(cloth('g'+n),fab,x,1.69,0,c);o.rotation.y=ry;const h=add(new T.TubeGeometry(new T.CatmullRomCurve3([[-.162,-.07],[-.1,-.038],[-.05,-.0205],[0,-.013],[.05,-.0205],[.1,-.038],[.162,-.07]].map(q=>V(q[0]*.93,q[1]-.0045,0))),28,.0062,8),wood,0,0,0,o);const k=add(new T.TorusGeometry(.024,.0036,8,20,4.1),brass,0,.0616,0,o);k.rotation.z=-Math.PI/2;add(cyl(.0036,.0036,.056,8),brass,0,.012,0,o)});
+ for(const s of[-1,1]){add(box(.09,.05,.25,.02),M('#5a3421'),s*.07+.28,.03,.24,c);add(box(.085,.09,.1,.03),M('#5a3421'),s*.07+.28,.085,.17,c)}}
+{/* dumbbells and kettlebell on an open mat */const d=item('gym',1.55,0,-.36,-.16);const mt=add(box(1.25,.014,.56,.006),M('#e8743a',{roughness:.95}),0,.01,0,d);const rl=add(cyl(.05,.05,.56,24),M('#e8743a',{roughness:.95}),.63,.05,0,d);rl.rotation.x=Math.PI/2;
+ const st=M('#d3d7d8',{metalness:.9,roughness:.3}),ir=M('#2a2e31',{roughness:.4});
+ for(const[x,z,r]of[[-.33,-.08,.35],[-.02,.1,.12]]){const g=new T.Group();g.position.set(x,.017+.088,z);g.rotation.y=r;d.add(g);add(cyl(.02,.02,.2,14),st,0,0,0,g).rotation.z=Math.PI/2;for(const s of[-1,1])for(const[o,q,w]of[[.115,.1,.05],[.165,.084,.045]]){const p=add(cyl(q,q,w,6),ir,s*o,0,0,g);p.rotation.set(0,0,Math.PI/2)}for(const s of[-1,1]){const p=add(cyl(.045,.045,.004,20),st,s*.19,0,0,g);p.rotation.z=Math.PI/2}}
+ const kb=new T.Group();kb.position.set(.33,.017,-.06);d.add(kb);const bl=add(new T.SphereGeometry(.1,28,20),M('#c23b2c',{roughness:.4}),0,.095,0,kb);bl.scale.y=.94;add(new T.TorusGeometry(.066,.017,12,28,Math.PI*1.25),st,0,.2,0,kb).rotation.z=-Math.PI*.125}
+{/* floor lamp by the curtain */const g=new T.Group();g.position.set(LX,0,LZ);S.add(g);add(cyl(.15,.165,.025,32),brass,0,.013,0,g);add(cyl(.011,.011,1.5,12),brass,0,.76,0,g);const sh=add(new T.CylinderGeometry(.13,.225,.27,40,1,true),new T.MeshLambertMaterial({color:'#ffcf8c',emissive:'#ff9d3c',emissiveIntensity:1.25,side:T.DoubleSide}),0,1.56,0,g);sh.castShadow=false}
+{/* Andriy, the cat, on his cushion */const g=new T.Group();g.position.set(-1.8,0,-.1);g.rotation.y=.5;g.scale.setScalar(1.32);S.add(g);items_cat=g;
+ const cu=M('#e8a14a',{roughness:.95}),k=new T.MeshPhongMaterial({color:'#272d42',shininess:11,specular:'#34374a',emissive:'#05060a'});k.userData.fur=1;const k2=M('#26272e',{roughness:.95}),part=(p,x=0,y=0,z=0)=>{const o=new T.Group();o.position.set(x,y,z);o.userData.dyn=1;p.add(o);return o},body=part(g),ball=(r,m,x,y,z,a=1,b=1,c=1,p=body)=>{const o=add(new T.SphereGeometry(r,32,22),m,x,y,z,p);o.scale.set(a,b,c);return o};
+ add(new T.SphereGeometry(.3,72,30),cu,0,.065,0,g).scale.y=.24;add(new T.TorusGeometry(.297,.008,10,72),M('#b8482a'),0,.066,0,g).rotation.x=Math.PI/2;
+ const sk=(n,p)=>add(skin(n),k,0,0,0,p),h=part(body,0,.485,.035),eo=part(h),ec=part(h),ear=[],hb=(q,m,x,y,z,a=1,b=1,c=1,p=h)=>{const o=add(new T.SphereGeometry(q,28,20),m,x,y,z,p);o.scale.set(a,b,c);return o};
+ ec.visible=false;h.rotation.set(.04,.12,.05);sk('body',body);sk('head',h);const gold=M('#f0b52e',{roughness:.3}),pink=M('#8d5757');
+ for(const q of[-1,1]){const E=part(h,q*.05,.05,0);ear.push(E);sk(q<0?'earL':'earR',E);hb(.02,pink,q*.0095,.024,.0095,.66,1.4,.26,E).rotation.set(-.1,0,-q*.2);
+  hb(.0225,blk,q*.0385,.011,.0628,1.04,.9,.5,eo).rotation.set(-.08,q*.36,q*.16);hb(.0215,gold,q*.0385,.011,.0682,1,.88,.5,eo).rotation.set(-.08,q*.36,q*.16);hb(.0125,blk,q*.0392,.011,.0772,.62,1.12,.3,eo).rotation.y=q*.36;hb(.0036,new T.MeshLambertMaterial({color:'#fff',emissive:'#fff'}),q*.0392+.0045,.0175,.0806,1,1,.6,eo);
+  const z=add(new T.TorusGeometry(.0185,.0032,8,20,Math.PI*.86),gold,q*.0385,.002,.0765,ec);z.rotation.set(-.12,q*.42,Math.PI*.07);
+  /* mouth and whiskers */
+  const mo=add(new T.TorusGeometry(.0098,.0013,6,14,Math.PI*.8),M('#0b0c10'),q*.0092,-.0295,.0935,h);mo.rotation.set(.12,q*.25,Math.PI*1.1);
+  for(const w of[-1,0,1]){const v=add(cyl(.0008,.0004,.085,4),M('#cfc8ba'),q*.078,-.028+w*.009,.072,h,0);v.rotation.set(0,-q*.3,Math.PI/2+q*w*.15)}}
+ hb(.0088,pink,0,-.0145,.0955,1.15,.72,.6);
+ /* collar and tail */
+ const co=add(new T.TorusGeometry(.0655,.0075,10,40),M('#e5472c'),0,.414,.018,body);co.rotation.x=Math.PI/2-.12;ball(.0135,M('#f2c641',{metalness:.8,roughness:.3}),0,.397,.088);
+ const tl=part(body,.05,.17,-.15),tc=new T.CatmullRomCurve3([V(.03,.19,-.13),V(.12,.145,-.165),V(.215,.135,-.09),V(.24,.133,.04),V(.215,.135,.125),V(.155,.137,.18),V(.095,.142,.2)].map(p=>p.sub(tl.position))),tg=new T.TubeGeometry(tc,60,1,14),tp=tg.attributes.position,ce=V();
+ for(let i=0;i<=60;i++){tc.getPointAt(i/60,ce);const w=.0265-.0075*i/60;for(let j=0;j<=14;j++){const n=i*15+j;tp.setXYZ(n,ce.x+(tp.getX(n)-ce.x)*w,ce.y+(tp.getY(n)-ce.y)*w,ce.z+(tp.getZ(n)-ce.z)*w)}}
+ add(tg,k,0,0,0,tl);tc.getPointAt(1,ce);ball(.019,k,ce.x,ce.y,ce.z,1,1,1,tl);body.traverse(o=>{o.receiveShadow=false});Object.assign(cat,{g,body,h,eo,ec,tl,ear})}
+{/* plant */const g=new T.Group();g.position.set(.32,0,-1.72);S.add(g);add(cyl(.13,.1,.24,24),M('#d8a27c'),0,.12,0,g);for(let i=0;i<5;i++){const h=.5+i*.13,a=i*2.4+.4,q=add(cyl(.007,.011,h,6),M('#3c7350'),Math.cos(a)*.05,.22+h/2,Math.sin(a)*.05,g);q.rotation.set(Math.sin(a)*.1,0,-Math.cos(a)*.1)}for(let i=0;i<16;i++){const sh=new T.SphereGeometry(.1,12,8);const l=add(sh,M(i%2?'#4d8a5b':'#3c7350'),Math.cos(i*2.4)*(.06+i*.009),.42+i*.045,Math.sin(i*2.4)*(.06+i*.007),g);l.scale.set(.75,.12,1.35);l.rotation.set(.5*Math.sin(i),i*2.4,.5)}}
+/* the window itself */
+{const g=item('window',WX,cy,ZB-.05);const h=add(new T.PlaneGeometry(WW-.1,WH-.1),new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}),0,0,0,g,0);h.castShadow=h.receiveShadow=false}
 
-  <section class="product" id="aplomb" data-tour="aplomb">
-    <div class="wrap">
-      <div class="sec-head reveal">
-        <h2>A coach that knows<br>what today is for.</h2>
-        <div>
-          <p>Aplomb turns a 24-week training and nutrition plan into what to do today: which session, at what level, and which meals fit.</p>
-          <a class="more" href="aplomb/">Try it yourself <span aria-hidden="true">→</span></a>
-        </div>
-      </div>
-      <div class="panel panel-phone reveal">
-        <div class="phone-col">
-          <div class="device phone" data-src="aplomb/app/" data-w="390" data-h="780">
-            <div class="bar" aria-hidden="true"></div>
-            <div class="screen">
-              <iframe title="Aplomb" tabindex="-1" loading="lazy"></iframe>
-              <div class="cursor" aria-hidden="true"></div>
-            </div>
-          </div>
-        </div>
-        <div class="tabs" role="group" aria-label="Aplomb walkthrough">
-          <button type="button">Today's session</button>
-          <button type="button">Log a set</button>
-          <button type="button">Meal photo</button>
-          <button type="button">Progress</button>
-        </div>
-      </div>
-      <div class="cards band">
-        <article class="card">
-          <div class="viz viz-rows">
-            <div><span>Plan</span><b>Week 9 of 24</b></div>
-            <div><span>Strength</span><b>3 sessions a week</b></div>
-            <div><span>Running</span><b>2 runs a week</b></div>
-            <div><span>Energy</span><b>2,100 kcal</b></div>
-            <div><span>Protein</span><b>140 g</b></div>
-          </div>
-          <h3>A plan on paper says nothing about tonight.</h3>
-          <p>Each evening I still had to work out whether to train, which session, at what level, and whether the day's meals fitted.</p>
-        </article>
-        <article class="card">
-          <div class="viz viz-week">
-            <div><span>Mon</span><b>A</b></div><div><span>Tue</span><b>Run</b></div><div class="today"><span>Wed</span><b>B</b></div><div class="rest"><span>Thu</span><b>Rest</b></div><div><span>Fri</span><b>A</b></div><div><span>Sat</span><b>Run</b></div><div class="rest"><span>Sun</span><b>Rest</b></div>
-            <p class="lvl"><span>Squat</span><b>Level 4</b><i></i></p>
-          </div>
-          <h3>Rules decide, the screen shows one action.</h3>
-          <p>Never two strength days in a row. The top of the rep range on every set, two sessions running, unlocks the next level. A set below the range moves back one level.</p>
-        </article>
-        <article class="card">
-          <div class="viz viz-meal">
-            <img src="aplomb/app/demo/repas/avocado-toast.jpg" alt="" loading="lazy">
-            <ul><li><span>Whole egg, cooked</span><b>110 g</b></li><li><span>Avocado</span><b>70 g</b></li><li><span>Wholemeal bread</span><b>45 g</b></li></ul>
-          </div>
-          <h3>A meal is a photo, the numbers stay mine.</h3>
-          <p>The model returns foods and grams only. Calories and protein come from the app's own food table, and every quantity stays editable.</p>
-        </article>
-      </div>
-      <div class="index-row reveal">
-        <span>Built with</span>
-        <ul><li>React</li><li>Vite</li><li>Three.js</li><li>Claude Opus</li><li>Apple Health</li></ul>
-      </div>
-    </div>
-  </section>
+/* ---------- Light ---------- */
+const hemi=new T.HemisphereLight('#fff','#3a2618',.55),sunL=new T.DirectionalLight('#fff',3);sunL.position.set(WX-1.5,3.7,-6);sunL.target.position.set(-.3,0,.6);sunL.castShadow=true;sunL.shadow.mapSize.set(2048,2048);Object.assign(sunL.shadow.camera,{left:-3,right:3,top:3,bottom:-3,near:1,far:12});sunL.shadow.bias=-.0006;sunL.shadow.normalBias=.02;sunL.shadow.radius=5;
+const lamp=new T.PointLight('#ffb05a',5.5,7,1.7);lamp.position.set(1.72,1.42,-1.5);const fill=new T.SpotLight('#ffbe84',19,10,1.32,.5,1.6);fill.position.set(-.5,2.8,2.4);fill.target.position.set(0,1,-2);S.add(fill.target);fill.castShadow=true;fill.shadow.mapSize.set(1024,1024);fill.shadow.bias=-.002;fill.shadow.radius=6;void 0;
+const winL=new T.PointLight('#fff',5,6,1.5);winL.position.set(WX,1.6,-1.5);const lamp2=new T.PointLight('#ffc27a',7.5,6.5,1.25);lamp2.position.set(LX+.12,1.42,LZ+.42);S.add(lamp2);S.add(hemi,sunL,sunL.target,lamp,fill,winL);
+let shaftM;{/* light shaft */const g=new T.BufferGeometry(),a=[WX-.9,WB+.1,ZB,WX+.9,WB+.1,ZB,WX+.9,WB+WH-.05,ZB,WX-.9,WB+WH-.05,ZB],o=[1.0,-2.4,3.1];const p=[],al=[];for(let i=0;i<4;i++){const n=(i+1)%4,A=a.slice(i*3,i*3+3),B=a.slice(n*3,n*3+3),A2=A.map((v,k)=>v+o[k]),B2=B.map((v,k)=>v+o[k]);p.push(...A,...B,...B2,...A,...B2,...A2);al.push(1,1,0,1,0,0)}g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('al',new T.Float32BufferAttribute(al,1));shaftM=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{c:{value:new T.Color()},o:{value:.05}},vertexShader:'attribute float al;varying float a;void main(){a=al;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform vec3 c;uniform float o;varying float a;void main(){gl_FragColor=vec4(c*o*a*a,1.);}'});S.add(new T.Mesh(g,shaftM))}
 
-  <section class="about" id="about">
-    <div class="wrap">
-      <div class="sec-head reveal">
-        <h2>Product leader,<br>based in Paris.</h2>
-        <div>
-          <p>CPO at Ekie from January to September 2026, leading a 6-person product and tech team and reporting to the CEO. Before that, five years at Fintecture, where I joined as the first Product Manager and became Product Director. Engineering degree from CentraleSupélec and MSc in Applied Mathematics from Imperial College London.</p>
-          <a class="more" href="about/">Career path <span aria-hidden="true">→</span></a>
-        </div>
-      </div>
-      <div class="stats">
-        <article class="card stat">
-          <span class="k">Ekie, CPO, Jan to Sep 2026</span>
-          <b><span data-count="50">50</span>%</b>
-          <p>less review time for lawyers with the AI document review tool I led from discovery to launch. 500,000 employees covered through 1,000 works councils.</p>
-        </article>
-        <article class="card stat">
-          <span class="k">Fintecture, Product Director</span>
-          <b><span data-count="250000">250,000</span>+</b>
-          <p>payments a month, up from 100 when I joined as its first Product Manager. I led and coached a product department of 3 PMs and 3 designers.</p>
-        </article>
-        <article class="card stat">
-          <span class="k">Smart Transfer</span>
-          <b>€<span data-count="100">100</span>M</b>
-          <p>a month in payment volume, 12 months after I took over the product in 2022.</p>
-        </article>
-      </div>
-    </div>
-  </section>
+/* ---------- Everything that never moves becomes a handful of meshes ---------- */
+S.updateMatrixWorld(true);
+const catBox=new T.Box3().setFromObject(items_cat);const boxes={};for(const k in items)boxes[k]=new T.Box3().setFromObject(items[k]);
+const bake=root=>{const inv=root.matrixWorld.clone().invert(),mw=new T.Matrix4(),G={},gone=[];root.traverse(o=>{if(!o.isMesh||o===far||o===far2||o===items.laptop.scr||o.material.isShaderMaterial||o.material.transparent)return;for(let p=o;p&&p!==root;p=p.parent)if(p.userData.dyn)return;
+  const m=o.material,key=[m.type,m.side,m.map?.uuid,m.shininess,m.specular?.getHex(),m.emissive?.getHex(),m.vertexColors&&0,o.castShadow,o.receiveShadow].join();(G[key]??=[]).push(o);gone.push(o)});
+ for(const k in G){const L=G[k];let n=0,ni=0;for(const o of L){n+=o.geometry.attributes.position.count;ni+=(o.geometry.index||o.geometry.attributes.position).count}
+  const P=new Float32Array(n*3),N=new Float32Array(n*3),U=new Float32Array(n*2),C=new Float32Array(n*3),I=new Uint32Array(ni),v=V(),nm=new T.Matrix3();let a=0,b=0;
+  for(const o of L){const g=o.geometry,p=g.attributes.position,q=g.attributes.normal,u=g.attributes.uv,c=g.attributes.color,ix=g.index,k0=o.material.color;mw.multiplyMatrices(inv,o.matrixWorld);nm.getNormalMatrix(mw);const fl=mw.determinant()<0;
+   for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(mw).toArray(P,(a+i)*3);v.fromBufferAttribute(q,i).applyMatrix3(nm).normalize().toArray(N,(a+i)*3);if(u){U[(a+i)*2]=u.getX(i);U[(a+i)*2+1]=u.getY(i)}C[(a+i)*3]=k0.r*(c?c.getX(i):1);C[(a+i)*3+1]=k0.g*(c?c.getY(i):1);C[(a+i)*3+2]=k0.b*(c?c.getZ(i):1)}
+   const cn=(ix||p).count;for(let i=0;i<cn;i++)I[b+i]=a+(ix?ix.getX(fl?i-i%3+2-i%3:i):i);a+=p.count;b+=cn}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N,3));g.setAttribute('uv',new T.BufferAttribute(U,2));g.setAttribute('color',new T.BufferAttribute(C,3));g.setIndex(new T.BufferAttribute(I,1));
+  const m=L[0].material.clone();if(m.userData.fur)m.onBeforeCompile=q=>{q.fragmentShader=q.fragmentShader.replace('#include <opaque_fragment>','outgoingLight+=vec3(.085,.095,.14)*pow(1.-saturate(dot(normal,normalize(vViewPosition))),2.2);\n#include <opaque_fragment>')};m.color.set('#fff');m.vertexColors=true;const o=new T.Mesh(g,m);o.castShadow=L[0].castShadow;o.receiveShadow=L[0].receiveShadow;o.matrixAutoUpdate=false;root.add(o)}
+ gone.forEach(o=>o.parent.remove(o))};
+/* the hand that pets him: palm down, fingers to the left, sleeve going up to the right */
+{const g=new T.Group();g.userData.dyn=1;cat.g.add(g);cat.hand=g;const sk=M('#d99a72'),wo=M('#f0e3cb'),sp=(r,x,y,z,a,b,c)=>add(new T.SphereGeometry(r,28,20),sk,x,y,z,g).scale.set(a,b,c);
+ sp(.045,0,.024,0,1.05,.42,.95);[[-.03,.06,-.32],[-.011,.07,-.1],[.01,.066,.1],[.03,.052,.3]].forEach(([z,l,w])=>{for(const[t,m,y]of[[.0,.012,.026],[.62,.0112,.017]]){const f=add(new T.CapsuleGeometry(m,l*.62,6,12),sk,-.045-l*(.28+t),y,z+w*l*(.3+t)*.5,g);f.rotation.set(0,-w*.5,Math.PI/2+(t?.38:.1))}});
+ const th=add(new T.CapsuleGeometry(.0125,.05,6,12),sk,-.012,.016,.052,g);th.rotation.set(.0,-.75,Math.PI/2+.15);
+ const arm=new T.Group();arm.position.set(.034,.03,0);arm.rotation.z=-.72;g.add(arm);add(new T.CylinderGeometry(.03,.025,.1,20),sk,0,.045,0,arm);add(new T.CylinderGeometry(.085,.04,2.2,28),wo,0,1.18,0,arm);const cf=add(new T.TorusGeometry(.037,.012,10,28),wo,0,.09,0,arm);cf.rotation.x=Math.PI/2;
+ g.traverse(o=>{o.castShadow=false});S.updateMatrixWorld(true);g.visible=false}
+[S,cat.body,cat.h,cat.eo,cat.ec,...cat.ear,cat.tl,cat.hand].forEach(bake);
 
-  <section class="final">
-    <div class="wrap">
-      <h2 class="reveal">Let's talk product.</h2>
-      <div class="final-cta reveal">
-        <a class="btn" href="https://www.linkedin.com/in/alexandre-criseo/" target="_blank" rel="noopener">LinkedIn</a>
-      </div>
-    </div>
-  </section>
-</main>
+/* ---------- What each thing opens ---------- */
+const site='',LI='https://www.linkedin.com/in/alexandre-criseo/';
+const story={
+ books:{n:'My career'},
+ coats:{n:'Look Pilot, my outfit planner',s:'Picks tomorrow’s outfit from my own wardrobe.',t:'Look Pilot',p:"Choosing an outfit every morning was a chore. Look Pilot plans tomorrow's from the clothes I own and the weather.",img:'room/img/hero-lp.webp',a:site+'lookpilot/',c:[V(-2.5,1.35,.9),V(-3,1.1,-1.6)]},
+ laptop:{n:'Job Search Workbench, my job finder',s:'Ranks the jobs worth my time.',t:'Job Search Workbench',p:'Every morning it reads the new job postings and keeps the ones worth applying to.',img:'room/img/hero-wb.webp',a:site+'workbench/',c:[V(1.1,1.22,-.55),V(1.0,.95,-1.62)]},
+ gym:{n:'Aplomb, my training planner',s:'Plans my training and meals.',t:'Aplomb',p:"Today's training session and meals, decided for me. I built it to train without having to plan.",img:'room/img/hero-ap.webp',a:site+'aplomb/',c:[V(1.4,1.0,1.2),V(1.55,.12,-.36)]},
+ products:{n:'My products',c:[V(-.3,1.75,2.6),V(-.4,1.1,-1.6)]},
+ window:{n:'Change the view',c:[V(WX,1.5,.5),V(WX,1.42,-2.4)]}};
+new T.TextureLoader().load('room/img/hero-wb.webp',t=>{t.colorSpace=T.SRGBColorSpace;items.laptop.scr.material.map=t;items.laptop.scr.material.needsUpdate=true;kick()});
+const link=(h,t,l)=>`<a class="b" aria-label="${l}" href="${h}" target="_blank" rel="noopener">${t}</a>`;
+$('#cities').innerHTML=names.map((n,i)=>`<button data-i="${i}" aria-pressed="false">${n}</button>`).join('');
+$('#list').innerHTML=Object.keys(story).map(k=>`<button data-k="${k}">${story[k].n}</button>`).join('');
+const cityB=[...document.querySelectorAll('#cities [data-i]')];let city=0,mixK=1,open=null,job=-1,pan=0,panT=0,mx=0,my=0;
+const cS=new T.Color(),cA=new T.Color(),from={s:views.Sète.sun.clone(),a:views.Sète.amb.clone(),k:1.35};
+function setCity(i,show){const go=()=>{if(i!=city){const v=views[names[city]];from.s.copy(v.sun);from.a.copy(v.amb);from.k=v.k;pic.map=v.tex;pic2.map=views[names[i]].tex;city=i;mixK=0}cityB.forEach((b,j)=>b.setAttribute('aria-pressed',j==i));if(show||open=='window')view('window');kick()};window.__hold?go():loadView(names[i]).then(go)}
+function view(k){unpet();open=k;seen.add(k);if(k=='products')['coats','laptop','gym'].forEach(q=>seen.add(q));const s=story[k],v=views[names[city]],d=k=='window'?v:s,B=document.body.classList;B.add('in');B.toggle('win',k=='window');B.toggle('car',k=='books');$('#panel').classList.toggle('on',k!='books');if(k=='window')names.forEach(loadView);
+ if(k!='books')$('#body').innerHTML=k=='products'?`<h2>Three products I made and use every day</h2>${['coats','laptop','gym'].map(q=>`<a class="li" href="${story[q].a}"><img src="${story[q].img.replace('hero','th')}" alt=""><span><b>${story[q].t}</b><small>${story[q].s}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>`).join('')}`
+  :(s.img?`<img src="${s.img}" alt="${s.t}">`:'')+`<h2>${d.t}</h2><p>${d.p}</p>`+(d.cr?`<p class="cr">${d.cr}</p>`:'')+(s.a?`<a class="b" href="${s.a}" aria-label="See how ${s.t} works">See how it works</a>`:'');
+ $('#panel').scrollTop=0;kick()}
+function close(){open=null;setTimeout(cue);if(hb>=0)hoverB(-1);document.body.classList.remove('in','win','car');$('#panel').classList.remove('on');setTimeout(cue);kick()}
 
-<footer>
-  <div class="wrap foot">
-    <div class="brand-col"><p class="brand">Alexandre Criseo</p><p class="credit">Meal photo by <a href="https://www.flickr.com/photos/21001756@N06/4532239153" target="_blank" rel="noopener">Stacy Spensley</a>, <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>.</p></div>
-    <div><h4>Products</h4><a href="lookpilot/">Look Pilot</a><a href="workbench/">Job Search Workbench</a><a href="aplomb/">Aplomb</a></div>
-    <div><h4>About</h4><a href="about/">Career path</a></div>
-    <div><h4>Elsewhere</h4><a href="https://www.linkedin.com/in/alexandre-criseo/" target="_blank" rel="noopener">LinkedIn</a></div>
-  </div>
-</footer>
-<script src="assets/nav.js"></script>
-<script type="module" src="assets/site.js"></script>
-</body>
-</html>
+/* ---------- The books ---------- */
+let page=0,half=0,closing=false,shown=-1;const lib=library($('#b'),{calm,onclosed(){if(job>=0)return;closing=false;still=0;vols.forEach(v=>v.g.visible=true);hb=-1;vols.forEach((v,k)=>v.t=seat(k));kick()}});
+$('#shelf').innerHTML=[0,1,2,3].map(i=>`<button data-b="${i}">${jobs[i].role}, ${jobs[i].co}, ${jobs[i].when}. ${jobs[i].short.join('. ')}</button>`).join('');
+/* the button on the book under the mouse */
+function cue(){const b=$('#ob'),on=open=='books'&&job<0&&hb>=0&&!closing&&!touch;
+ b.classList.toggle('on',on);if(on){const g=vols[hb].g,p=V(0,(BH+.012)/2,.158).applyEuler(g.rotation).add(g.position).add(BK.position).project(cam);b.style.left=(p.x+1)/2*innerWidth+'px';b.style.top=(1-p.y)/2*innerHeight+12+'px'}}
+$('#ob').onclick=()=>hb>=0&&read(hb);
+/* the four books on their shelf, the Fintecture ones together */
+const BK=items.books;let hb=-1;story.books.c=[V(2.45,1.3,-.34),V(2.45,1.17,-1.8)];
+const rest=i=>[[-.158,-.0755,.007,.1335][i],1.2255,.012,0,0];
+const seat=i=>i!=hb?rest(i):ONE()?[rest(i)[0],1.25,.075,-.2,.03]:[rest(i)[0],1.292,.2,-.34,.03];
+const vols=BK.vol.map((g,i)=>({g,p:seat(i),t:seat(i)}));
+const putV=v=>{v.g.position.set(v.p[0],v.p[1],v.p[2]);v.g.rotation.set(v.p[4],v.p[3],0)};vols.forEach(putV);
+function moveV(e){let m=false;vols.forEach(v=>{let d=0;v.p=v.p.map((a,k)=>{const q=v.t[k]-a;d+=Math.abs(q);return a+q*e});if(d<.0015)v.p=v.t.slice();else m=true;putV(v)});return m}
+const touch=matchMedia('(hover:none)').matches;$('#career').onclick=e=>{const b=e.target.dataset.b;if(b)read(+b)};
+function info(){const j=jobs[hb];document.body.classList.toggle('hv',!!j);$('#career').innerHTML=j?`<h2>${j.role}</h2><p class="w">${j.co}, ${j.when}</p><p>${j.hover}</p><ul>${j.short.map(q=>`<li>${q}</li>`).join('')}</ul>${touch?`<button class="red" data-b="${hb}">Open the book</button>`:''}`:`<h2>My career</h2><p>Six years in product, in fintech and legaltech.</p><p>CentraleSupélec engineer, MSc in Applied Mathematics at Imperial College London. French and English. Based in Paris.</p><p><b>Pick a book to open it.</b></p><a class="b" href="https://www.linkedin.com/in/alexandre-criseo/" target="_blank" rel="noopener">Message me on LinkedIn</a>`}
+function hoverB(i){if(i==hb)return;hb=i;vols.forEach((v,k)=>v.t=seat(k));info();cue();kick()}
+const bx=new T.Box3(),bh=V();function pickB(e){pt.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);ray.setFromCamera(pt,cam);const o=BK.position;let best=-1,bd=9;
+ for(let i=0;i<4;i++){const r=rest(i);bx.min.set(o.x+r[0]-TH-.004,r[1]-.25,o.z-.158);bx.max.set(o.x+r[0]+TH+.004,r[1]+(i==hb&&!touch?.3:.2),o.z+(i==hb&&!touch?.36:.17));if(ray.ray.intersectBox(bx,bh)){const d=bh.distanceTo(ray.ray.origin);if(d<bd){bd=d;best=i}}}return best}
+/* where a book sits on the screen, so that the big one starts from there */
+function coverOf(i){const g=vols[i].g,y=[-1,1].map(s=>V(0,s*(BH+.012)/2,.158).applyEuler(g.rotation).add(g.position).add(BK.position).project(cam)),h=(y[1].y-y[0].y)/2*innerHeight,x=((y[0].x+y[1].x)/2+1)/2*innerWidth;return{x,y:(1-y[1].y)/2*innerHeight,width:0,height:h}}
+function words(){const j=jobs[job],c=page&&j.ch[page-1>>1],two=page%2==0;$('#who').innerHTML=`<b>${j.role}</b><span>${j.co}, ${j.when}</span>`;document.body.classList.toggle('p0',!page);const o=ONE();$('#pv').disabled=!page&&!(o&&half);$('#nx').disabled=page==LAST&&!(o&&!half);$('#pg').textContent=o?`${page*2+half+1} / ${LAST*2+2}`:`${page*2+1}-${page*2+2} / ${LAST*2+2}`;
+ $('#txt').innerHTML=c?`<h3>${c.t}</h3>${c.p.slice(two?2:0,two?4:2).map(q=>`<p><b>${q[0]}.</b> ${q[1]}</p>`).join('')}${two?`<p><b>${c.n}</b> ${c.r}</p>`:''}`:`<h3>${j.role}</h3><p>${j.about}</p><ul>${j.facts.map(q=>`<li>${q.join(' ')}</li>`).join('')}</ul><ul>${j.ch.map(q=>`<li>${q.t}</li>`).join('')}</ul>`}
+function turn(p){if(p<0||p>LAST||p==page)return;page=p;words();lib.turn(p)}
+/* one step forward or back: a page on a phone, a double page elsewhere */
+function step(d){if(!ONE())return turn(page+d);const n=page*2+half+d;if(n<0||n>LAST*2+1)return;half=n&1;lib.side(half);if(n>>1!=page)turn(n>>1);else words()}
+async function read(i){if(open!='books')view('books');await lib.warm(i);if(open!='books')return;const fresh=job<0&&!closing;hb=i;vols.forEach((v,k)=>{v.t=seat(k);if(!fresh||k==i){v.p=v.t.slice();putV(v)}v.g.visible=k!=i});if(fresh)shoot();shown=fresh&&settled()?i:-1;closing=false;job=i;cue();page=half=0;words();nextUI();document.body.classList.add('bk');lib.side(0);lib.open(i,coverOf(i));clearTimeout(read.t);read.t=setTimeout(photo,1900);if(!window.__hold&&!window.__all)setTimeout(async()=>{if(PHONE)lib.trim(i);else lib.forget(i);await lib.rest(i);if(job==i)lib.warm((i+1)%4)},PHONE?900:1700)}
+/* the room behind the open book is painted once, while nobody sees it, exactly as it will look when the book comes back */
+function photo(){if(job<0||shown==job)return;if(lib.busy){read.t=setTimeout(photo,400);return}shown=job;jump();if(cur!=hi)ratio(hi);mixK=1;paint(0);lib.home(job,coverOf(job))}
+/* closing: the still room fades in while the book flies back, so only the book is drawn */
+function shelve(){if(job<0)return;clearTimeout(read.t);if(shown!=job){shown=job;jump();if(cur!=hi)ratio(hi);mixK=1;paint(0);lib.home(job,coverOf(job))}closing=true;job=-1;hb=-1;info();document.body.classList.remove('bk');lib.close()}
+/* the four spines under the open book */
+function nextUI(){$('#nb').innerHTML=jobs.map((q,i)=>`<button data-b="${i}" style="--c:${q.c};--i:${q.ink}"${i==job?' aria-current="true"':''}>${q.spine}</button>`).join('')}
+/* a soft, dark photograph of the room sits behind the open book */
+function shoot(){R.render(S,cam);const c=$('#blur');c.width=320;c.height=Math.round(320*innerHeight/innerWidth);const x=c.getContext('2d',{alpha:false});x.filter='blur(6px) brightness(.36) saturate(.85)';x.drawImage(R.domElement,-12,-12,c.width+24,c.height+24)}
+$('#nx').onclick=()=>step(1);$('#pv').onclick=()=>step(-1);$('#nb').onclick=e=>{const i=e.target.dataset.b;if(i&&+i!=job)read(+i)};$('#home').onclick=shelve;$('#cx').onclick=close;$('#shelf').onclick=e=>{const b=e.target.closest('[data-b]');b&&read(+b.dataset.b)};$('#shelf').onfocusin=e=>open=='books'&&hoverB(+e.target.dataset.b);
+/* a click on a page turns it, a click on a line of the contents goes there */
+const chapter=h=>h&&!page&&h.side?CONTENTS.findIndex(y=>h.y*1508>y-62&&h.y*1508<y+130):-1;
+let sw=null,swiped=0;$('#b').onpointerdown=e=>{sw=e.pointerType=='mouse'?null:[e.clientX,e.clientY];swiped=0};$('#b').onpointerup=e=>{if(!sw)return;const x=e.clientX-sw[0],y=e.clientY-sw[1];sw=null;if(Math.abs(x)>36&&Math.abs(x)>Math.abs(y)*1.3){swiped=1;step(x<0?1:-1)}};
+$('#b').onclick=e=>{if(swiped){swiped=0;return}const h=lib.at(e.clientX,e.clientY);if(!h)return ONE()?0:shelve();const c=chapter(h);if(c>=0){half=0;lib.side(0);return turn(FIRST[c])}step((ONE()?e.clientX>innerWidth/2:h.side)?1:-1)};$('#blur').onclick=shelve;
+$('#b').onpointermove=e=>{if(e.pointerType!='mouse')return;lib.lean(e.clientX/innerWidth-.5,e.clientY/innerHeight-.5);const h=lib.at(e.clientX,e.clientY);$('#b').style.cursor=!h||(h.side?page<LAST:page>0)?'pointer':'default'};
+addEventListener('keydown',e=>{if(e.key=='Escape')job>=0?shelve():(unpet(),close());if(job>=0&&e.key=='ArrowRight')step(1);if(job>=0&&e.key=='ArrowLeft')step(-1);if(open=='window'&&/^Arrow(Left|Right)$/.test(e.key))setCity((city+(e.key=='ArrowRight'?1:3))%4,1)});
+
+/* ---------- Pointer ---------- */
+$('#cities').onclick=e=>{const b=e.target.closest('button');b&&setCity(+b.dataset.i,1)};
+$('#x').onclick=close;$('#go').onclick=$('#list').onclick=e=>e.target.dataset.k&&view(e.target.dataset.k);
+let onCat=false;const ray=new T.Raycaster(),pt=new T.Vector2(),hit=V(),pick=e=>{pt.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);ray.setFromCamera(pt,cam);let best=null,bd=1e9;onCat=!open&&!!ray.ray.intersectBox(catBox,hit);if(onCat)return null;
+ for(const k in boxes){if(k=='window')continue;if(ray.ray.intersectBox(boxes[k],hit)){const d=hit.distanceTo(ray.ray.origin);if(d<bd){bd=d;best=k}}}return best||(ray.ray.intersectBox(boxes.window,hit)?'window':null)};
+const label=k=>story[k].n;
+let hov=null,down=null,rest0=null;const cv=$('#c');
+cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,p:panT,m:0};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{rest0=e.pointerType=='mouse'?{clientX:e.clientX,clientY:e.clientY}:null;if(e.pointerType=='mouse'&&(!open||down)){mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;kick()}if(down){const d=e.clientX-down.x;down.m=Math.max(down.m,Math.abs(d)+Math.abs(e.clientY-down.y));if(!open&&!wide()){if(down.m>30)$('#hint').classList.add('done');panT=Math.max(-1,Math.min(1,down.p-d/innerWidth*1.1));kick()}}else if(open=='books'){const b=pickB(e);hoverB(b);cv.style.cursor=b<0?'default':'pointer';$('#tag').style.opacity=0}else if(e.pointerType=='mouse'&&petT<0){hov=pick(e);cv.style.cursor=hov||onCat?'pointer':open||wide()?'default':'grab';const t=$('#tag'),on=onCat||hov&&hov!=open;t.style.opacity=on?1:0;spots();if(on){if(onCat)t.innerHTML='My last cat, Andriy<b>Pet the cat</b>';else t.textContent=label(hov);t.style.transform=`translate(${Math.min(e.clientX+16,innerWidth-$('#tag').offsetWidth-8)}px,${e.clientY+18}px)`}}});
+cv.addEventListener('pointerleave',()=>{rest0=null;if(petT<0)$('#tag').style.opacity=0});
+cv.addEventListener('pointerup',e=>{if(down&&down.m<9){$('#tag').style.opacity=0;if(open=='books'){const b=pickB(e);down=null;if(b<0)return close();if(e.pointerType!='mouse'&&hb!=b)return hoverB(b);return read(b)}const k=pick(e);if(k=='window'&&open=='window')setCity((city+1)%4,1);else if(k&&k!=open)view(k);else if(onCat)pet();else if(!k){unpet();close()}}down=null});
+
+/* ---------- Drawing: only when something changes, lighter while it moves, sharp once it rests ---------- */
+const P=V(),L=V(),cp=V(0,1.5,4.2),cl=V(0,1.3,-2);let hi=1,lo=0,cur=0,still=0,run=false,last=0,slow=0;
+const ratio=r=>{cur=r;R.setPixelRatio(r);R.setSize(innerWidth,innerHeight,false)};
+function size(){document.body.classList.toggle('wide',wide());hi=Math.min(devicePixelRatio||1,2);lo=lo?Math.min(lo,hi):hi;cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<1?56:40;cam.updateProjectionMatrix();ratio(hi);lib.fit();kick()}
+const wide=()=>innerWidth/innerHeight>=1.25;
+function goal(){const tall=cam.aspect<1;if(open){const c=story[open].c;P.copy(c[0]);L.copy(c[1]);if(tall&&open=='books'){P.set(2.735,1.05,-.5);L.set(2.735,.985,-1.7)}else if(tall){P.z+=.55;L.y-=.42*(P.distanceTo(L)/2.4)}else if(open=='window'){const w=(cam.aspect-.95)*.42;P.x-=w;L.x-=w;P.y+=views[names[city]].y||0}else if(open=='books'){const f=Math.max(1,1.3/cam.aspect);P.z+=(f-1)*1.9;const w=(cam.aspect-1.3)*.2;P.x-=w;L.x-=w}else if(open!='books'){L.x-=.27*P.distanceTo(L)/2.4*Math.min(1.6,cam.aspect)*.8}}
+ else{const r=wide()?0:tall?2.0:.45;P.set((tall?-.75:-.05)+pan*r+mx*.4,(tall?1.55:1.5)-my*.16,tall?4.1:wide()?3.72/.364/cam.aspect-1.8:4.4);L.set((tall?-.85:-.05)+pan*r*(tall?1.25:1.8),tall?1.18:1.3,-2);if(petT>=0&&petT<4.5&&!calm){P.set(tall?-1.35:-1.1,.98,tall?2.35:1.75);L.set(tall?-1.74:-1.62,tall?.62:.6,-.1)}}}
+const settled=()=>{goal();return cp.distanceTo(P)+cl.distanceTo(L)<.004};
+const sp0=V(),seen=new Set(),dots=Object.keys(SPOT).map(k=>{const e=document.createElement('i');$('#spots').append(e);return[k,e]});
+function spots(){if(open)return;for(const[k,e]of dots){sp0.set(...SPOT[k]).project(cam);e.style.translate=`${((sp0.x+1)/2*innerWidth).toFixed(1)}px ${((1-sp0.y)/2*innerHeight).toFixed(1)}px`;e.className=(hov==k||k=='cat'&&onCat?'on ':'')+(seen.has(k)?'seen':'')}}
+/* petting Andriy: the view comes closer, the hand strokes him three times, he closes his eyes */
+let petT=-1;const PET=5,ease=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)},stroke=new T.CatmullRomCurve3([V(.01,.548,.09),V(.01,.566,.03),V(.008,.545,-.05),V(.004,.46,-.115),V(0,.4,-.15)]),hp=V();
+function pet(){if(petT>=0){if(petT>3.4)petT=1+(petT-1)%1.2;return}petT=0;seen.add('cat');hov=null;document.body.classList.add('pet');kick()}
+function unpet(){if(petT<0)return;petT=-1;document.body.classList.remove('pet');$('#tag').style.opacity=0;pose(0);kick()}
+function pose(dt){const on=petT>=0;if(on&&(petT+=dt)>PET)return unpet();const t=petT,u=on&&t>1&&t<4.6?((t-1)%1.2)/1.2:0,down=Math.min(1,u/.72),k=on?ease((t-.75)/.4)*(1-ease((t-4.5)/.4)):0,sw=on?ease(t/.8)*(1-ease((t-4.4)/.6)):0,{h,body,eo,ec,tl,hand}=cat,press=k*Math.sin(Math.PI*Math.min(1,down*1.6))*(down<.625?1:0);
+ h.rotation.set(.04-.2*k+.16*press,.12+.05*k,.05+.13*k*Math.cos(t*2.6));h.position.y=.485+.006*k-.012*press;body.scale.set(1+.012*press,1-.018*press,1);tl.rotation.y=sw*.16*Math.sin(t*2.6);cat.ear.forEach((e,j)=>{const q=j?1:-1,f=.12*k+.75*press;e.rotation.set(-.25*f,0,-q*f)});eo.visible=!(k>.35);ec.visible=k>.35;
+ hand.visible=on;if(on){if(u>.72){const b=ease((u-.72)/.28);stroke.getPoint(1-b,hp);hp.y+=.13*Math.sin(Math.PI*b);hp.x+=.05*Math.sin(Math.PI*b)}else stroke.getPoint(ease(down),hp);const far=1-ease(t/1)+ease((t-4.55)/.45);hand.position.copy(hp);hand.position.x+=far*.55;hand.position.y+=far*.75;hand.rotation.set(-(u>.72?0:ease(down))*.85,.25,-.02)}
+ if(on){sp0.set(-1.68,.02,.42).project(cam);const g=$('#tag');g.textContent='My last cat, Andriy';g.style.opacity=k;g.style.transform=`translate(${((sp0.x+1)/2*innerWidth-g.offsetWidth/2).toFixed(1)}px,${Math.min(innerHeight-64,(1-sp0.y)/2*innerHeight).toFixed(1)}px)`;
+  const n=t>1.3&&t<4.7?Math.floor((t-1.3)/.55):-1;if(n>=0&&n!=pet.n){sp0.set(-1.72+(n%3-1)*.13,.86,-.05).project(cam);const e=document.createElement('i');e.className='heart';e.style.cssText=`left:${(sp0.x+1)/2*innerWidth}px;top:${(1-sp0.y)/2*innerHeight}px;--d:${(n%3-1)*26}px`;e.innerHTML='<svg viewBox="0 0 24 22"><path d="M12 21C5 15.500 1 11.500 1 7a5.700 5.700 0 0 1 11-2A5.700 5.700 0 0 1 23 7c0 4.500-4 8.500-11 14z"/></svg>';document.body.append(e);setTimeout(()=>e.remove(),1700)}pet.n=n}}
+function place(){cam.position.copy(cp);cam.lookAt(cl);cam.updateMatrixWorld()}
+function jump(){vols.forEach(v=>{v.p=v.t.slice();putV(v)});goal();cp.copy(P);cl.copy(L);place();spots()}
+function paint(dt){mixK=Math.min(1,mixK+dt/1.4);const k=mixK*mixK*(3-2*mixK),v=views[names[city]];pic2.opacity=k;far2.visible=mixK<1;if(mixK>=1)pic.map=v.tex;
+ cS.copy(from.s).lerp(v.sun,k);cA.copy(from.a).lerp(v.amb,k);const q=from.k+(v.k-from.k)*k;sunL.color.copy(cS);sunL.intensity=q*3.4;winL.color.copy(cS);winL.intensity=q*3.6;hemi.color.copy(cA);hemi.intensity=.8+q*.4;shaftM.uniforms.c.value.copy(cS);shaftM.uniforms.o.value=.055*q;R.render(S,cam)}
+function frame(now){const gap=now-last;last=now;const dt=Math.min(.05,gap/1000||.016),e=calm?1:1-Math.exp(-dt*4.2);
+ if(job>=0||closing){run=false;return}
+ if(gap<300){if(gap>22){if(++slow>3&&lo>Math.min(1.2,hi)){lo=Math.max(Math.min(1.2,hi),lo*.85);slow=0}}else slow=0}
+ pan+=(panT-pan)*Math.min(1,e*1.6);goal();cp.lerp(P,e);cl.lerp(L,e);const vm=moveV(calm?1:1-Math.exp(-dt*9)),moving=vm||cp.distanceTo(P)+cl.distanceTo(L)>.0016||Math.abs(panT-pan)>.001||mixK<1||petT>=0;pose(Math.min(.25,gap/1000));if(!moving){cp.copy(P);cl.copy(L)}place();if(hb>=0)cue();spots();
+ if(moving){if(cur!=lo)ratio(lo);still=0;paint(dt);requestAnimationFrame(frame)}
+ else if(++still<8&&cur!=hi){paint(dt);requestAnimationFrame(frame)}
+ else{if(cur!=hi)ratio(hi);paint(dt);run=false;if(rest0&&open=='books'&&job<0&&!down){const b=pickB(rest0);hoverB(b);cv.style.cursor=b<0?'default':'pointer'}}}
+function kick(){if(run||closing||window.__hold||job>=0)return;run=true;still=0;last=performance.now();requestAnimationFrame(frame)}
+addEventListener('resize',()=>{size();shown=-1;if(job>=0){jump();shoot();shown=job;lib.side(half,1);words();lib.home(job,coverOf(job))}});
+info();
+size();jump();R.shadowMap.needsUpdate=true;R.initTexture(views.Sète.tex);paint(1);setCity(0);
+/* test hooks: still pictures with the loop stopped */
+window.__at=async(k,v=0,u=2)=>{if(/^b\d$/.test(k)){const i=+k[1];view('books');jump();await lib.warm(i);if(job<0)shoot();job=i;page=Math.floor(v);half=ONE()&&v%1?1:0;v=page;lib.side(half,1);words();nextUI();document.body.classList.add('bk');hb=i;vols.forEach((q,k)=>{q.t=seat(k);q.p=q.t.slice();putV(q);q.g.visible=k!=i});R.render(S,cam);lib.home(i,coverOf(i));lib.still(i,u,v)}else{if(job>=0){job=-1;document.body.classList.remove('bk');$('#b').style.visibility='hidden'}if(/^c\d$/.test(k)){await loadView(names[+k[1]]);setCity(+k[1],1)}else if(0){}else k?view(k):close();mixK=1;jump();paint(1)}};
+window.__pet=t=>{if(t<0){unpet();jump();return paint(1)}petT=t;pose(0);jump();pose(0);paint(1)};window.__lib=lib;window.__sh=(i=-1)=>{if(job>=0){job=-1;document.body.classList.remove('bk');$('#b').style.visibility='hidden'}view('books');hoverB(i);mixK=1;jump();paint(1)};window.__info=()=>({calls:R.info.render.calls,tris:R.info.render.triangles,lo:+lo.toFixed(2),hi,run});
+/* everything is prepared behind the loading bar, so that nothing has to load afterwards */
+{let n=0;const all=!PHONE&&!window.__hold&&(navigator.deviceMemory||8)>4,total=all?48:PHONE?9:4,step=()=>{$('#load u').style.transform=`scaleX(${.04+.96*Math.min(1,++n/total)})`},rest=()=>new Promise(q=>setTimeout(q));
+ step();await rest();
+ if(all){for(const c of names){await loadView(c);R.initTexture(views[c].tex);step();await rest()}
+  await fabric;await Promise.all(['lp','wb','ap'].map(k=>{const i=new Image();i.src=`room/img/hero-${k}.webp`;return i.decode().catch(()=>{})}));step();
+  for(const i of[3,0,1,2])await lib.all(i,step);window.__all=1}
+ if(PHONE&&!window.__hold){for(const c of names){await loadView(c);R.initTexture(views[c].tex);step();await rest()}for(const i of[0,1,2,3]){await lib.warm(i);step();await rest()}}
+ kick();window.__ready=1;window.__warm=1;$('#load').style.opacity=0;setTimeout(()=>$('#load').remove(),700);
+ if(!all&&!PHONE&&!window.__hold)for(const i of[3,0])await lib.warm(i)}
+if(location.hash=='#career')view('books');
+</script></body></html>
