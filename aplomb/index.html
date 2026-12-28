@@ -5,30 +5,55 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aplomb</title>
 <meta name="description" content="A training and nutrition coach that turns a 24-week plan into today's session and meals.">
-<link rel="preload" href="../assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
-<meta name="theme-color" content="#08090a">
+<link rel="preload" href="app/fonts/old-standard-400.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#BCD3C8">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="stylesheet" href="../assets/demo.css">
+<style>
+@font-face{font-family:"Old Standard TT";font-weight:400;font-display:swap;src:url(app/fonts/old-standard-400.woff2) format("woff2")}
+@font-face{font-family:"Old Standard TT";font-weight:700;font-display:swap;src:url(app/fonts/old-standard-700.woff2) format("woff2")}
+@font-face{font-family:"Old Standard TT";font-weight:400;font-style:italic;font-display:swap;src:url(app/fonts/old-standard-italic.woff2) format("woff2")}
+:root{--bg:#bcd3c8;--panel:transparent;--line:#14302b;--line-2:#14302b;--fg:#14302b;--fg-2:#14302b;--muted:#14302b;--faint:#2c4a43;color-scheme:light}
+body{font:400 16px/1.4 "Old Standard TT",Georgia,serif}
+.is-phone .side{max-width:340px;gap:10px}
+.back{font-size:17px;margin-bottom:4px}.back:hover{color:#a31d10}
+h1{font-size:52px;font-weight:400;letter-spacing:0;line-height:1}
+.lead{font-size:20px;line-height:1.35}
+h2{font-size:19px;font-weight:400;font-style:italic;color:#a31d10;border-top:1px solid;border-color:var(--line);padding-top:7px;margin:5px 0 -7px}
+.models{font-size:16px;gap:6px}.models li{padding:0;border:0;gap:0}.models b{font-weight:700}
+.phone{border-color:var(--fg);background:var(--bg);box-shadow:none}.phone .sk{background:var(--bg)}.sk i{background:#a5c2b4;border-radius:0!important}
+.credits{align-self:end;padding-bottom:8px;font-size:14px;line-height:1.4;color:var(--faint)}.credits a{color:inherit}
+@media(max-width:640px){body.is-phone{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0}
+.is-phone .side{display:contents}.is-phone .side>*:not(.back),.credits{display:block}
+.is-phone .side>*,.is-phone .credits{order:3;max-width:none;margin:0 20px}
+.is-phone .side>.back{order:0;margin:12px 20px 0}.is-phone .side>h1{order:0;font-size:38px;margin-top:8px}.is-phone .side>.lead{order:0;font-size:17px;margin:6px 20px 12px}
+.is-phone .side>h2{margin-top:20px}.is-phone .side>.models{display:flex}.is-phone .side>p{margin-top:4px}
+.phone{order:1;position:relative;inset:auto;width:auto;height:calc(100svh - 48px);min-height:640px;border:solid var(--fg);border-width:1px 0;border-radius:0}
+.is-phone .credits{margin:28px 20px 24px;padding-top:10px;border-top:1px solid}}
+@media(min-width:641px) and (max-height:800px){.phone{width:336px}.phone iframe{width:372px;height:calc(100%/.85);transform:scale(.85);transform-origin:0 0}}
+a:focus-visible{outline:2px solid #a31d10;outline-offset:3px}
+</style>
 </head>
 <body class="is-phone">
   <div class="side">
     <a class="back" href="../">← Portfolio</a>
     <h1>Aplomb</h1>
-    <p class="lead">A training and nutrition coach that turns a 24-week plan into today's session and meals.</p>
+    <p class="lead">A training and nutrition coach that turns a <span style="white-space:nowrap">24-week</span> plan into today's session and meals.</p>
     <h2>The problem</h2>
     <p>A plan on paper says nothing about tonight. Each evening I still had to work out whether to train, which session, at what level, and whether the day's meals fitted the target.</p>
     <h2>How it decides</h2>
     <p>Rules pick the session: never two strength days in a row, and the top of the rep range on every set, two sessions running, unlocks the next level.</p>
     <h2>Success</h2>
     <p>I do the session it proposes, at the level it proposes.</p>
-    <h2>Model</h2>
+    <h2>Models</h2>
     <ul class="models">
-      <li><b>Claude Opus, with vision</b><span>Reads a meal photo and returns foods and grams. Calories and protein come from the app's own food table.</span></li>
+      <li><b>Claude Opus, with vision</b><span>Names each food in a meal photo and estimates the grams. The hatched end of each bar is the margin of error.</span></li>
+      <li><b>Claude Haiku</b><span>Finds each food in Ciqual, the French national food table. Calories and protein come from there.</span></li>
     </ul>
   </div>
-  <div class="phone stage"><div class="sk" aria-hidden="true" style="padding:24px 20px;gap:16px"><i style="width:140px;height:30px"></i><i style="width:70px;height:12px"></i><i style="width:100%;height:50px;border-radius:14px"></i><div class="row"><i style="width:50px;height:38px;border-radius:20px"></i><i style="width:88px;height:38px;border-radius:20px"></i><i style="width:88px;height:38px;border-radius:20px"></i></div><i style="width:100%;height:216px;border-radius:18px;margin-top:8px"></i><div class="row"><i style="width:50%;height:130px;border-radius:14px"></i><i style="width:50%;height:130px;border-radius:14px"></i></div></div><iframe src="app/" title="Aplomb app"></iframe></div>
+  <div class="phone stage"><div class="sk" aria-hidden="true" style="padding:20px;gap:16px"><i style="width:90px;height:26px"></i><i style="width:100%;height:44px"></i><i style="width:46%;height:360px;margin:8px auto"></i><i style="width:60%;height:34px"></i><i style="width:100%;height:92px"></i><i style="width:100%;height:52px"></i></div><iframe src="app/" title="Aplomb app"></iframe></div>
 <script>(function(){var f=document.querySelector("iframe"),w=f.parentNode,t;function done(){clearTimeout(t);w.classList.add("ready")}f.addEventListener("load",function(){setTimeout(done,250)});t=setTimeout(done,15000)})();</script>
   <p class="credits">Meal photos, resized: <a href="https://www.flickr.com/photos/21001756@N06/4532239153" target="_blank" rel="noopener">Stacy Spensley</a> (<a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>), <a href="https://www.flickr.com/photos/42931449@N07/5260510345" target="_blank" rel="noopener">photosteve101</a> (<a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>), <a href="https://www.flickr.com/photos/17879025@N00/434662467" target="_blank" rel="noopener">sporkist</a> (<a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>), <a href="https://www.flickr.com/photos/120093793@N02/26184788537" target="_blank" rel="noopener">davelauretti</a> (<a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>), <a href="https://www.flickr.com/photos/87073872@N00/462917140" target="_blank" rel="noopener">jorgee.net.co</a> (<a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>), <a href="https://www.flickr.com/photos/71317184@N00/4761934600" target="_blank" rel="noopener">roolrool</a> (<a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>), <a href="https://www.flickr.com/photos/95267793@N00/2732313297" target="_blank" rel="noopener">Denna Jones</a> (<a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>), <a href="https://www.flickr.com/photos/17879025@N00/165332040" target="_blank" rel="noopener">sporkist</a> (<a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>), <a href="https://commons.wikimedia.org/wiki/File:Cumin_carrot_salad_(10600999603).jpg" target="_blank" rel="noopener">pelican from Tokyo</a> (<a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener">CC BY-SA 2.0</a>), <a href="https://www.flickr.com/photos/11121785@N00/144845926" target="_blank" rel="noopener">Tracy Hunter</a> (<a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>).</p>
 </body>
